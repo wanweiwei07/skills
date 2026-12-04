@@ -94,6 +94,26 @@ def figure(layout="half", **kw):
     return plt.subplots(figsize=size_in(layout), **kw)
 
 
+# first words that must stay as written (names spelled in lower case)
+KEEP_LOWER = {"one", "e.g.", "i.e.", "vs.", "etc.", "pip", "numpy", "matplotlib", "python-pptx"}
+
+
+def cap_first(text):
+    """Capitalize the first letter of a label / caption / bullet ("joint angle"
+    -> "Joint angle"). Left alone: text starting with math ($...$) or a LaTeX
+    command, a number or symbol, a word with inner capitals (iPhone, mAP) or a
+    word in KEEP_LOWER."""
+    import re
+    m = re.match(r"(\s*)([A-Za-z][\w.\-]*)", text)
+    if not m:
+        return text
+    word = m.group(2)
+    if word[0].isupper() or word.lower() in KEEP_LOWER or any(c.isupper() for c in word[1:]):
+        return text
+    i = m.start(2)
+    return text[:i] + text[i].upper() + text[i + 1:]
+
+
 def unify_text(fig, size=FONT_PT):
     """Every piece of text in the figure at one size (titles, labels, ticks,
     legends, annotations, colorbars, offset text). Returns what was changed."""
@@ -105,23 +125,68 @@ def unify_text(fig, size=FONT_PT):
             labels = axis.get_ticklabels(which="both")
             sizes = {round(l.get_fontsize(), 2) for l in labels if l.get_text()}
             if sizes - {float(size)}:
-                changed.append((f"{axis.axis_name} ticks", max(sizes - {float(size)})))
+                changed.append((f"{axis.axis_name} ticks", f"{max(sizes - {float(size)}):g} pt"))
                 ax.tick_params(axis=axis.axis_name, which="both", labelsize=size)
+    ticks = {id(l) for ax in fig.axes for axis in (ax.xaxis, ax.yaxis)
+             for l in axis.get_ticklabels(which="both")}
     for t in fig.findobj(Text):
-        if t.get_visible() and t.get_text().strip() and abs(t.get_fontsize() - size) > 0.01:
-            changed.append((t.get_text()[:30], t.get_fontsize()))
+        if not (t.get_visible() and t.get_text().strip()):
+            continue
+        if abs(t.get_fontsize() - size) > 0.01:
+            changed.append((t.get_text()[:30], f"{t.get_fontsize():g} pt"))
             t.set_fontsize(size)
+        if id(t) not in ticks:                      # labels, legends, annotations, titles
+            new = cap_first(t.get_text())
+            if new != t.get_text():
+                changed.append((t.get_text()[:30], "capitalized"))
+                t.set_text(new)
     return changed
+
+
+# Arrows: open head drawn with two lines ("->"), never a filled black head.
+#   ax.annotate("Contact", xy=(x, y), xytext=(tx, ty), arrowprops=figstyle.ARROW)
+#   ax.annotate("", xy=end, xytext=start, arrowprops=figstyle.ARROW)   # arrow only
+ARROW = dict(arrowstyle="->,head_length=0.6,head_width=0.3", lw=LINE_PT,
+             color="#202020", shrinkA=2, shrinkB=2)
+
+
+def unify_arrows(fig):
+    """Turn every filled arrow head into the open two-line head ("->"), lines
+    1.5 pt. Returns notes on what was changed (ax.arrow polygons cannot be
+    converted: they are reported so they get redrawn with ARROW)."""
+    from matplotlib.patches import ArrowStyle, FancyArrow, FancyArrowPatch
+    A = ArrowStyle
+    to_open = {A.CurveFilledB: "->", A.Simple: "->", A.Fancy: "->", A.Wedge: "->",
+               A.CurveFilledA: "<-", A.CurveFilledAB: "<->"}
+    from matplotlib.text import Annotation
+    notes = []
+    patches = fig.findobj(FancyArrowPatch)           # annotation arrows are not children
+    patches += [a.arrow_patch for a in fig.findobj(Annotation) if a.arrow_patch is not None]
+    for p in patches:
+        style = p.get_arrowstyle()
+        for cls, new in to_open.items():
+            if type(style) is cls:
+                p.set_arrowstyle(new + ",head_length=0.6,head_width=0.3")
+                p.set_linewidth(LINE_PT)
+                p.set_fill(False)
+                notes.append(("arrow", "open head"))
+                break
+    n_poly = len(fig.findobj(FancyArrow))
+    if n_poly:
+        print(f"figstyle: WARNING {n_poly} ax.arrow() arrow(s) have filled heads; draw them with "
+              f"ax.annotate('', xy=end, xytext=start, arrowprops=figstyle.ARROW)")
+    return notes
 
 
 def save(fig, path):
     """Save at the exact slide size. All text is forced to 18 pt first, so one
     figure never mixes big and small text; a note lists what was resized."""
     import os
-    changed = unify_text(fig)
+    changed = unify_text(fig) + unify_arrows(fig)
     if changed:
-        print(f"figstyle: set {len(changed)} text item(s) to {FONT_PT} pt in {os.path.basename(path)}: "
-              + ", ".join(f"{t!r} ({s:g} pt)" for t, s in changed[:6]))
+        print(f"figstyle: fixed {len(changed)} item(s) in {os.path.basename(path)} "
+              f"(text {FONT_PT} pt with a capital first letter, open arrow heads): "
+              + ", ".join(f"{t!r} ({what})" for t, what in changed[:8]))
     os.makedirs(os.path.dirname(os.path.abspath(path)) or ".", exist_ok=True)
     fig.savefig(path, dpi=DPI)        # no bbox "tight": keep the exact slide size
     return os.path.abspath(path)

@@ -156,6 +156,28 @@ class Deck:
             self._caption(s, caption)
         return s
 
+    def arrow(self, x1, y1, x2, y2, label=None, both=False):
+        """Arrow on the slide just added, from (x1, y1) to (x2, y2) in inches
+        from the top-left corner: 1.5 pt line with an open two-line head (never
+        a filled triangle). ``label`` (20 pt) is placed at the tail end."""
+        from pptx.enum.shapes import MSO_CONNECTOR
+        from pptx.oxml import parse_xml
+        s = self.prs.slides[-1]
+        c = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x1), Inches(y1),
+                                   Inches(x2), Inches(y2))
+        c.line.width = Pt(fs.LINE_PT)
+        c.line.color.rgb = TEXT_COLOR
+        ln = c.line._get_or_add_ln()
+        ns = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'
+        if both:
+            ln.append(parse_xml(f'<a:headEnd {ns} type="arrow" w="lg" len="lg"/>'))
+        ln.append(parse_xml(f'<a:tailEnd {ns} type="arrow" w="lg" len="lg"/>'))
+        if label:
+            w = Inches(3)
+            self._text(s, label, Inches(x1) - w / 2, Inches(y1) - line_h(SMALL_PT) - Inches(0.05),
+                       w, line_h(SMALL_PT), size=SMALL_PT, center=True)
+        return c
+
     def notes(self, text):
         """Speaker notes for the slide just added: the place for the full
         sentences and details that do not belong on the slide."""
@@ -214,6 +236,7 @@ class Deck:
         for it in items:
             subs = it if isinstance(it, (list, tuple)) else None
             for t in (subs or [it]):
+                t = fs.cap_first(t)
                 size, mark, indent = (SMALL_PT, "– ", Inches(0.4)) if subs else (BODY_PT, "• ", 0)
                 rw = w - indent
                 if "$" in t:
@@ -260,6 +283,7 @@ class Deck:
             self._warn(f"last line only {frac:.0%} full, reword to pull it up: {text[:60]!r}")
 
     def _line(self, s, text, x, y, w, size=BODY_PT, center=False, bold=False):
+        text = fs.cap_first(text)
         if "$" in text:
             if bold:
                 text = r"\textbf{" + text + "}"
@@ -274,6 +298,7 @@ class Deck:
 
     def _text(self, s, text, x, y, w, h, size=BODY_PT, bold=False, center=False,
               color=TEXT_COLOR, anchor=MSO_ANCHOR.MIDDLE):
+        text = fs.cap_first(text)
         if "$" in text:
             ly = y + max(0, (h - line_h(size)) / 2) if anchor == MSO_ANCHOR.MIDDLE else y
             return self._line(s, text, x, ly, w, size=size, center=center, bold=bold)
