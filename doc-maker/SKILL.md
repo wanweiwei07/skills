@@ -146,6 +146,29 @@ with a tiny robot in the middle of a white image is a failure.
 - For videos, frame on the whole motion: call `frame()` on the targets at the
   pose where they are spread out most (or frame a list of the start and end
   poses' objects), so nothing leaves the picture during the clip.
+### Consistent scale across all figures of a document
+
+The same robot / object must look **the same size in every figure** of a paper
+or deck: not huge in one figure and tiny in the next. `cap.frame()` does this
+automatically through a scale group (`group="main"` by default) stored in
+`<doc>/imgs/view_scale.json`:
+
+- Every picture in the group shows the same world height across the image, so
+  HALF, FULL and video frames of the same subject match on the slide and in the
+  paper. The group grows to fit the largest subject; when it grows, it prints
+  which earlier figure scripts to **re-run** — do it, then check the set again.
+- Use one group per kind of subject when sizes differ by a lot (e.g.
+  `group="cell"` for the whole work cell, `group="gripper"` for hand-object
+  scenes). Inside a group never frame freely (`group=None`) just to make one
+  picture fill up.
+- Close-ups for detail: `cap.frame(detail_target, zoom=2)` (or 3, 4) — a fixed
+  multiple of the group scale, never an arbitrary zoom. Say the factor in the
+  caption ("Contact region, ×2"), and keep the zoom factors in one document to
+  as few values as possible.
+- Before finishing, put all renders side by side (tile the PNGs scaled to slide
+  size) and look: the same object must have the same size everywhere except in
+  marked close-ups.
+
 - **Look at every image you produce** (open the PNG) before using it. If the
   subject is small, cut off, hidden behind something, or the view does not show
   what the user asked about, change the view / targets and re-render.

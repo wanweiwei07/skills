@@ -21,6 +21,13 @@ Usage from a figure script inside <doc>/scripts/:
     # 1280x720 by default (re-framed for 16:9); also writes ../videos/orbit.png
 
 Create the World with ``visible=False``; never call ``base.run()``.
+
+Consistent scale: every frame() of one document shares a scale group (default
+"main"), stored in ../imgs/view_scale.json. All pictures of the group show the
+same amount of the world per image height, so the same robot / object has the
+same size in every figure and on every slide. The group grows to fit the
+largest subject (then re-run the earlier figure scripts it names). Close-ups
+use ``zoom=2`` / ``3`` / ``4`` of the same group -- say "x2" in the caption.
 """
 import os
 
@@ -33,8 +40,12 @@ import figstyle as fs
 
 
 class OffscreenCapture:
-    def __init__(self, base, layout="half", width=None, height=None, samples=4):
+    def __init__(self, base, layout="half", width=None, height=None, samples=4,
+                 scale_file="../imgs/view_scale.json"):
         self.base = base
+        # shared scale only inside a document folder (scripts run from <doc>/scripts)
+        self.scale_file = (scale_file if scale_file and
+                           os.path.isdir(os.path.dirname(os.path.abspath(scale_file))) else None)
         self.layout = layout
         self.samples = samples
         self._last_frame = None
@@ -48,7 +59,7 @@ class OffscreenCapture:
         self.base.camera._rebuild_projmat(self.width, self.height)
         self.rt = ovrt.RenderTarget(self.width, self.height, samples=self.samples)
         if self._last_frame is not None:
-            self.frame(*self._last_frame)
+            self.frame(*self._last_frame, _refit=False)
         return self
 
     def grab(self):
@@ -69,16 +80,23 @@ class OffscreenCapture:
         return np.ascontiguousarray(img[::-1, :, :3])  # GL origin is bottom-left
 
     # ------------------------------------------------------------------ framing
-    def frame(self, targets=None, view="auto", fill=0.92, up=(0, 0, 1)):
-        """Point the camera at ``targets`` so they fill the image.
+    def frame(self, targets=None, view="auto", fill=0.92, up=(0, 0, 1),
+              group="main", zoom=1, _refit=True):
+        """Point the camera at ``targets`` so they fill the image, at the
+        document's shared scale.
 
         targets: SceneObject / robot (MechBase) / list of them; None = whole scene.
         view:    "auto" (pick the iso view that shows the most), "iso", "front",
                  "back", "left", "right", "top", or a 3-vector pointing from the
                  target toward the camera.
         fill:    fraction of the image the targets' extent should occupy (0..1).
+        group:   scale group shared by all figures of the document (see module
+                 doc); use one group per kind of subject. None = free framing
+                 for this picture only (avoid).
+        zoom:    close-up of the same group: 2, 3 or 4 times larger. The camera
+                 then centers on ``targets`` (the detail) at that magnification.
         """
-        self._last_frame = (targets, view, fill, up)
+        self._last_frame = (targets, view, fill, up, group, zoom)
         pts = _world_points(self.base.scene if targets is None else targets)
         if len(pts) == 0:
             raise ValueError("frame(): targets have no visible geometry")
@@ -95,10 +113,44 @@ class OffscreenCapture:
         x, y, z = rel @ right, rel @ upv, rel @ fwd
         dist = np.max(np.maximum(np.abs(x) / t_x, np.abs(y) / t_y) - z)
         dist = max(dist, 1e-3)
+        if group is not None and self.scale_file:
+            dist = self._shared_dist(group, dist, zoom, update=_refit)
         cam.near = max(dist * 1e-3, 1e-4)
         cam.far = max(dist * 100, 10.0)
         cam.set_to(pos=center + d * dist, look_at=center, up=upv)
         return self
+
+    def _shared_dist(self, group, dist_fit, zoom, update=True):
+        """Camera distance at the group's scale. view_h = world height seen
+        across the image at the target (same for HALF, FULL and video, which
+        all fill the same slide height)."""
+        import json
+        import sys
+        tan = np.tan(np.radians(self.base.camera.fov) / 2)
+        need = 2 * dist_fit * tan * zoom              # view_h this subject needs
+        try:
+            with open(self.scale_file, encoding="utf-8") as f:
+                table = json.load(f)
+        except (OSError, ValueError):
+            table = {}
+        entry = table.get(group)
+        me = os.path.basename(sys.argv[0]) or "?"
+        if update and zoom == 1 and (entry is None or need > entry["view_h"] * 1.001):
+            if entry is not None:
+                others = [u for u in entry.get("used_by", []) if u != me]
+                print(f"one_capture: scale group '{group}' grows to fit this subject "
+                      f"({entry['view_h']:.3g} -> {need:.3g} m image height). Re-run "
+                      f"{', '.join(others) or 'the earlier figure scripts'} so all figures match.")
+            entry = {"view_h": need, "used_by": (entry or {}).get("used_by", [])}
+        if entry is None:                             # close-up before any overview
+            return dist_fit
+        if update and me not in entry["used_by"]:
+            entry["used_by"].append(me)
+        if update:
+            table[group] = entry
+            with open(self.scale_file, "w", encoding="utf-8") as f:
+                json.dump(table, f, indent=2)
+        return entry["view_h"] / zoom / (2 * tan)
 
     def snapshot(self, path, crop=False, pad=0.03):
         """Save a PNG at the layout size (exact HALF / FULL slide shape).
