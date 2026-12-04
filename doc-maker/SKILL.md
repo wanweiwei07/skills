@@ -82,6 +82,7 @@ Use the Python that passed the check for every later step.
 | Figure size | Made at the exact size of a **HALF** slide (6.34 × 6.15 in) or a **FULL** slide (12.83 × 6.15 in) of a 16:9 deck. Try HALF first; use FULL only when the content does not fit legibly in half |
 | Videos | **1280 × 720 (720p, 16:9)** by default |
 | No short dangling lines | A paragraph / bullet / caption must not end with a line holding only a word or two and mostly blank. **Reword** it (cut a redundant word, use a shorter phrase, or merge two short sentences) so the leftover pulls up into the line above. Slides: a wrapped line must be at least **half** full; paper: the last line of a paragraph at least **one third** full. Never fix it by shrinking the font, changing margins, or `\vspace` |
+| Figures filled, no large empty space | The content of every figure reaches close to its edges: no wide blank margins, no small subject in a big empty frame, no plot squeezed into the middle by `aspect='equal'` or fixed limits. Fix it with a better view, `zoom=2` on the part that matters (caption says "x2"), HALF instead of FULL, or two panels / views side by side, never by breaking the scale group. `figstyle.save()`, `one_capture.snapshot()` and `deck.save()` print a `WARNING` for pictures with large empty areas or that do not fill their place on the slide |
 
 The sizes and fonts live in `SKILL_SCRIPTS/figstyle.py`; `slides.py`,
 `one_capture.py` and `latex_math.py` already follow them — use the helpers

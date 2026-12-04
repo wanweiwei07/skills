@@ -227,7 +227,15 @@ class Deck:
 
     def _fit_picture(self, s, path, x, y, w, h):
         iw, ih = Image.open(path).size
-        s.shapes.add_picture(os.path.abspath(path), *_fit(iw, ih, x, y, w, h))
+        px, py, pw, ph = _fit(iw, ih, x, y, w, h)
+        s.shapes.add_picture(os.path.abspath(path), px, py, pw, ph)
+        name = os.path.basename(path)
+        if pw * ph < 0.8 * w * h:
+            self._warn(f"{name} covers only {pw * ph / (w * h):.0%} of its place on the slide: "
+                       f"make it at the HALF / FULL size (figstyle) so it fills the area")
+        problem = fs.fill_problem(path)
+        if problem:
+            self._warn(f"{name}: {problem}; fill the picture (see figstyle / one_capture)")
 
     def _flow(self, s, items, x, y, w, h, center_v=False):
         """Stack bullet rows top-down. A str item is a 24 pt bullet; a list item

@@ -112,6 +112,7 @@ Every document follows the same rules, so all slides from the lab look alike:
 - Consistent scale: the same object has the same size in every figure of a document; close-ups use a fixed ×2 / ×3 / ×4 zoom, stated in the caption
 - **1.5 pt** lines (plot curves, axes, arrows)
 - No short dangling lines: when a paragraph or bullet ends with a line holding only a word or two, Claude rewords it so the words move up into the line above (checked automatically with `check_lines.py`)
+- Figures filled: no large empty space in a figure; the content reaches close to the edges and fills its place on the slide (checked automatically)
 - Lab logo in the top-right corner of every slide except the cover; replace `doc-maker/assets/logo.png` (transparent PNG) to use your own
 - Formulas typeset by **LaTeX**, also on slides (never PowerPoint's equation editor)
 - Figures made at the size of **half** a 16:9 slide, or a **full** slide when half is too small

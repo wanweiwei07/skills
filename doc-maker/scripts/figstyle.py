@@ -68,6 +68,8 @@ def apply_matplotlib():
         "xtick.minor.width": LINE_PT * 0.67, "ytick.minor.width": LINE_PT * 0.67,
         "lines.markeredgewidth": LINE_PT,
         "savefig.dpi": DPI, "figure.dpi": 100,
+        # thin outer padding: the plot fills the picture
+        "figure.constrained_layout.h_pad": 0.02, "figure.constrained_layout.w_pad": 0.02,
         "font.family": "sans-serif",
         "font.sans-serif": ["TeX Gyre Heros", "Arial", "Helvetica", "DejaVu Sans"],
     }
@@ -178,9 +180,49 @@ def unify_arrows(fig):
     return notes
 
 
+# No large empty space: the content must reach close to two opposite edges
+# (span) and cover most of the picture (area of its bounding box).
+MIN_SPAN = 0.80
+MIN_AREA = 0.65
+
+
+def content_span(img, tol=8):
+    """(width, height) of the non-background part of a picture, as fractions
+    of the picture size. ``img`` is a path, a PIL image or an (H, W, 3) array;
+    the background is the color of the corners."""
+    import numpy as np
+    from PIL import Image
+    if isinstance(img, str):
+        img = Image.open(img)
+    if hasattr(img, "convert"):
+        img = img.convert("RGB")
+    a = np.asarray(img)[..., :3].astype(int)
+    h, w = a.shape[:2]
+    corners = np.array([a[0, 0], a[0, -1], a[-1, 0], a[-1, -1]])
+    bg = np.median(corners, axis=0)
+    mask = np.any(np.abs(a - bg) > tol, axis=2)
+    if not mask.any():
+        return 0.0, 0.0
+    rows, cols = np.where(mask.any(1))[0], np.where(mask.any(0))[0]
+    return (cols[-1] - cols[0] + 1) / w, (rows[-1] - rows[0] + 1) / h
+
+
+def fill_problem(img):
+    """None when the picture is well filled, else a short description of the
+    empty space (used by save(), one_capture and slides.py)."""
+    wf, hf = content_span(img)
+    if max(wf, hf) < MIN_SPAN:
+        return f"content is small ({wf:.0%} x {hf:.0%} of the picture)"
+    if wf * hf < MIN_AREA:
+        side = "left and right" if wf < hf else "top and bottom"
+        return f"much empty space {side} (content {wf:.0%} x {hf:.0%} of the picture)"
+    return None
+
+
 def save(fig, path):
     """Save at the exact slide size. All text is forced to 18 pt first, so one
-    figure never mixes big and small text; a note lists what was resized."""
+    figure never mixes big and small text; a note lists what was resized.
+    Warns when the saved picture has large empty margins."""
     import os
     changed = unify_text(fig) + unify_arrows(fig)
     if changed:
@@ -189,4 +231,9 @@ def save(fig, path):
               + ", ".join(f"{t!r} ({what})" for t, what in changed[:8]))
     os.makedirs(os.path.dirname(os.path.abspath(path)) or ".", exist_ok=True)
     fig.savefig(path, dpi=DPI)        # no bbox "tight": keep the exact slide size
+    problem = fill_problem(path)
+    if problem:
+        print(f"figstyle: WARNING {os.path.basename(path)}: {problem}. Fill the figure: "
+              f"drop aspect='equal' or fixed limits that shrink the plot, use HALF "
+              f"instead of FULL, or put two panels side by side.")
     return os.path.abspath(path)

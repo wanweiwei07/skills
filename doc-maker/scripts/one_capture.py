@@ -160,6 +160,14 @@ class OffscreenCapture:
         img = self.grab()
         if crop:
             img = _autocrop(img, pad)
+        else:
+            problem = fs.fill_problem(img)
+            if problem:
+                print(f"one_capture: WARNING {os.path.basename(path)}: {problem}. Fill the "
+                      f"picture: zoom=2 on the part that matters (say 'x2' in the caption), "
+                      f"a view that spreads the subject, HALF instead of FULL, or show two "
+                      f"views / a detail side by side. Keep the scale group; do not use "
+                      f"group=None to blow one subject up.")
         Image.fromarray(img).save(path)
         return os.path.abspath(path)
 
