@@ -7,8 +7,8 @@
 </div>
 
 Skills for [Claude Code](https://claude.com/claude-code) used in our lab. A skill
-is a folder of instructions and scripts that teaches Claude a workflow; once
-installed, Claude uses it automatically when your request matches.
+is a folder of instructions and scripts that teaches Claude a workflow. Once
+it is installed, Claude uses it automatically when your request matches.
 
 | Skill | What it does |
 |---|---|
@@ -57,7 +57,7 @@ command below creates them.
    `.claude` starts with a dot, so it is **hidden**: use `ls -a ~`, or press
    `Ctrl+H` in the Ubuntu file manager to see it.
 
-No `git`? Windows: `winget install Git.Git`; Ubuntu: `sudo apt install git`.
+If you have no `git`, install it with `winget install Git.Git` on Windows or `sudo apt install git` on Ubuntu.
 Or click **Code → Download ZIP** on GitHub, unzip, and copy the `doc-maker`
 folder into the skills folder from the table above (create the folders if needed).
 
@@ -111,7 +111,7 @@ Every document follows the same rules, so all slides from the lab look alike.
 - Arrows use an open head made of two lines, never a filled black triangle.
 - The same object has the same size in every figure of a document. Close-ups use a fixed ×2, ×3 or ×4 zoom, and the caption states it.
 - All lines are **1.5 pt** wide, including plot curves, axes and arrows.
-- Text is written in full sentences, not in the "Label: explanation" form. A sentence ends with a period, and the next one starts again with a subject ("It ...", "The robot ..."). On slides a bullet is one short phrase without a colon.
+- Text is written in full sentences, not in the "Label: explanation" form and not as a sentence followed by a semicolon and a short add-on clause. A sentence ends with a period, and the next one starts again with a subject ("It ...", "The robot ..."). On slides a bullet is one short phrase without a colon.
 - A paragraph or bullet never ends with a line holding only a word or two. Claude rewords it so the words move up into the line above, and `check_lines.py` checks this automatically.
 - Figures have no large empty space. The content reaches close to the edges and fills its place on the slide, and this is checked automatically.
 - The lab logo sits in the top-right corner of every slide except the cover. To use your own, replace `doc-maker/assets/logo.png` with a transparent PNG.
@@ -139,10 +139,10 @@ Notes:
 
 - **Office on Linux:** use LibreOffice. WPS can open the .pptx but cannot be
   driven from scripts, so it cannot export the PDF automatically.
-- **Linux without a desktop (SSH / server):** rendering needs an OpenGL display;
-  install `xvfb` (`sudo apt install xvfb`) — Claude then runs figure scripts with
-  `xvfb-run`.
-- PowerPoint cannot be installed by Claude; everything else can, with your OK.
+- **Linux without a desktop (SSH / server):** rendering needs an OpenGL display.
+  Install `xvfb` with `sudo apt install xvfb`, and Claude then runs the figure
+  scripts with `xvfb-run`.
+- Claude cannot install PowerPoint. It can install everything else, with your OK.
 
 ### Installing one manually
 

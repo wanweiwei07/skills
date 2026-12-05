@@ -248,6 +248,9 @@ class Deck:
                 if _colon_form(t):
                     self._warn(f"bullet in the 'Label: explanation' form, write one short phrase "
                                f"without a colon: {t[:50]!r}")
+                if _semicolon_form(t):
+                    self._warn(f"bullet joins clauses with a semicolon, split it or keep one "
+                               f"phrase: {t[:50]!r}")
                 size, mark, indent = (SMALL_PT, "– ", Inches(0.4)) if subs else (BODY_PT, "• ", 0)
                 rw = w - indent
                 if "$" in t:
@@ -382,6 +385,12 @@ def _colon_form(text):
     plain = re.sub(r"\$[^$]*\$", "M", text)
     m = re.match(r"\s*([^:：]{1,40})[:：]\s*\S", plain)
     return bool(m) and not re.search(r"\d[:：]\d", plain)
+
+
+def _semicolon_form(text):
+    """True when a semicolon (outside math) joins two clauses."""
+    import re
+    return bool(re.search(r"\S\s*[;；]\s*\S", re.sub(r"\$[^$]*\$", "M", text)))
 
 
 def _word_count(text):
