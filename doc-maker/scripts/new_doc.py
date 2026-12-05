@@ -18,12 +18,7 @@ SUBDIRS = ("scripts", "imgs", "videos", "slides", "tex", "citations")
 MAIN_TEX = r"""\documentclass[10pt,twocolumn]{article}
 \usepackage[a4paper,margin=1.8cm,columnsep=0.6cm]{geometry}
 \usepackage{graphicx}
-\usepackage{amsmath,amssymb}
-\usepackage{mathptmx}           %% Times-style math
-\usepackage{bm}
-\usepackage[no-math]{fontspec}  %% Times New Roman look-alike for the text
-\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,
-  ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage{amsmath,amssymb,bm}
 \usepackage{booktabs}
 \usepackage{microtype}          %% better line breaks, fewer short last lines
 \usepackage[hidelinks]{hyperref}

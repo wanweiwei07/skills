@@ -10,10 +10,9 @@ text of that size.
 
 ``latex`` is LaTeX source: plain text with inline ``$...$`` math, or a bare
 formula with ``display=True`` (typeset as ``\\[ ... \\]``). Text uses TeX Gyre
-Termes (a Times New Roman look-alike, ships with TeX Live and MiKTeX) and the
-math uses Times-style letters (mathptmx), so it matches the slide font.
-Chinese / Japanese text is supported. Results are cached by content hash in
-``out_dir``.
+Heros (an Arial / Helvetica look-alike, ships with TeX Live and MiKTeX) so it
+matches the slide font; Chinese / Japanese text is supported. Results are cached
+by content hash in ``out_dir``.
 """
 import hashlib
 import os
@@ -22,12 +21,10 @@ import subprocess
 import tempfile
 
 PREAMBLE = r"""\documentclass[border=0.5pt,varwidth=%(width)s]{standalone}
-\usepackage{amsmath,amssymb}
-\usepackage{mathptmx}
-\usepackage{bm}
 \usepackage[no-math]{fontspec}
-\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,
+\setmainfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,
   ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage{amsmath,amssymb,bm}
 %(cjk)s
 \usepackage{xcolor}
 \begin{document}

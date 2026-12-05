@@ -59,7 +59,7 @@ LOGO_TOP = Inches(0.15)                 # gap above the logo
 
 
 class Deck:
-    def __init__(self, math_dir="../imgs/math", font="Times New Roman", logo=DEFAULT_LOGO):
+    def __init__(self, math_dir="../imgs/math", font="Arial", logo=DEFAULT_LOGO):
         self.logo = os.path.abspath(logo) if logo and os.path.exists(logo) else None
         self.warnings = []          # wordy slides, short last lines (printed by save())
         self.prs = Presentation()
@@ -361,7 +361,7 @@ def balance_lines(text, size, max_pt, bold=False, units="words"):
         toks = [t for t in re.split(r"(?<=,)\s+|\s+(?=and\s)", text.strip()) if t]
     else:
         toks = text.split()
-    k = 1.07 if bold else 1.0                      # bold Times is a little wider
+    k = 1.07 if bold else 1.0                      # bold Arial is a little wider
     width = lambda a, b: _text_width_pt(" ".join(toks[a:b]), size) * k
     n_tok = len(toks)
     for n in range(1, n_tok + 1):
@@ -393,17 +393,15 @@ def balance_lines(text, size, max_pt, bold=False, units="words"):
 
 
 def _text_width_pt(s, size):
-    """Rendered width in pt: measured with Times New Roman (or a metric-compatible font);
+    """Rendered width in pt: measured with Arial (or a metric-compatible font);
     CJK characters count as 1 em."""
     global _FONT
     if _FONT is None:
         from PIL import ImageFont
         _FONT = False
-        for name in ("times.ttf", "Times New Roman.ttf", "LiberationSerif-Regular.ttf",
-                     "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf",
-                     "/usr/share/fonts/truetype/liberation2/LiberationSerif-Regular.ttf",
-                     "/Library/Fonts/Times New Roman.ttf",
-                     "/System/Library/Fonts/Supplemental/Times New Roman.ttf"):
+        for name in ("arial.ttf", "Arial.ttf", "LiberationSans-Regular.ttf",
+                     "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+                     "/Library/Fonts/Arial.ttf", "/System/Library/Fonts/Supplemental/Arial.ttf"):
             try:
                 _FONT = ImageFont.truetype(name, 100)
                 break
