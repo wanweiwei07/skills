@@ -70,21 +70,23 @@ def apply_matplotlib():
         "savefig.dpi": DPI, "figure.dpi": 100,
         # thin outer padding: the plot fills the picture
         "figure.constrained_layout.h_pad": 0.02, "figure.constrained_layout.w_pad": 0.02,
-        "font.family": "sans-serif",
-        "font.sans-serif": ["TeX Gyre Heros", "Arial", "Helvetica", "DejaVu Sans"],
+        # Times New Roman, like the slides and the paper
+        "font.family": "serif",
+        "font.serif": ["Times New Roman", "TeX Gyre Termes", "Times", "Nimbus Roman",
+                       "Liberation Serif", "DejaVu Serif"],
     }
     if shutil.which("latex"):
-        # formulas (and labels) typeset by real LaTeX, sans text like the slides
-        # (matplotlib itself loads helvet for the sans-serif text)
+        # formulas (and labels) typeset by real LaTeX in Times (matplotlib
+        # loads mathptmx for the "Times" serif font: Times text and math)
         rc.update({
             "text.usetex": True,
-            # tick numbers ($\mathdefault{..}$) in the sans text font, like all other text
+            # tick numbers ($\mathdefault{..}$) in the text font, like all other text
             "text.latex.preamble": r"\usepackage{amsmath,amssymb,bm}"
                                    r"\renewcommand{\mathdefault}[1]{\text{#1}}",
-            "font.sans-serif": ["Helvetica"],
+            "font.serif": ["Times"],
         })
     else:
-        rc.update({"mathtext.fontset": "cm"})
+        rc.update({"mathtext.fontset": "stix"})          # Times-style math
     mpl.rcParams.update(rc)
 
 
