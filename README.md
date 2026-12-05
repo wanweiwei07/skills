@@ -106,6 +106,7 @@ the LaTeX PDF is rebuilt every time you save `main.tex`.
 Every document follows the same rules, so all slides from the lab look alike.
 
 - The cover title is **44 pt**, slide titles are **32 pt**, body text is **24 pt**, and secondary text (sub-bullets, labels, captions) is **20 pt**.
+- The font is **Arial** on slides and in figures. Text typeset by LaTeX uses Helvetica, which looks the same.
 - Text inside figures is **16 pt**, which prints at about 8.5 pt in the paper. All text in one figure has the same size and typeface, and this is enforced when the figure is saved.
 - Slides are concise. They use keywords and short phrases instead of paragraphs, with one-line bullets, at most 6 bullets and about 40 words per slide. Full sentences go into the speaker notes.
 - Every label, legend entry, annotation, caption and bullet starts with a capital letter.
