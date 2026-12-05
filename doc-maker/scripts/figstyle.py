@@ -1,6 +1,6 @@
 """House style shared by every figure, slide and video.
 
-* Text INSIDE figures 18 pt.  Slide text: cover title 44 pt, slide titles
+* Text INSIDE figures 16 pt (about 8.5 pt in the paper).  Slide text: cover title 44 pt, slide titles
   32 pt, body 24 pt, secondary (sub-bullets, labels, captions) 20 pt.
 * All lines 1.5 pt.  * Formulas typeset by LaTeX.
 * Figures are made at the exact size they occupy on a 16:9 slide, either a
@@ -35,7 +35,7 @@ SIZES_IN = {
 DPI = 200                       # pixels per inch for raster figures / renders
 VIDEO_SIZE = (1280, 720)        # every video: 720p 16:9
 
-FONT_PT = 18            # text inside figures (plots, diagrams)
+FONT_PT = 16            # text inside figures (plots, diagrams)
 SLIDE_COVER_PT = 44     # big title on the first slide
 SLIDE_TITLE_PT = 32
 SLIDE_BODY_PT = 24
@@ -220,7 +220,7 @@ def fill_problem(img):
 
 
 def save(fig, path):
-    """Save at the exact slide size. All text is forced to 18 pt first, so one
+    """Save at the exact slide size. All text is forced to 16 pt first, so one
     figure never mixes big and small text; a note lists what was resized.
     Warns when the saved picture has large empty margins."""
     import os

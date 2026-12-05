@@ -73,7 +73,7 @@ Use the Python that passed the check for every later step.
 | Rule | Value |
 |---|---|
 | Slide text | Cover title **44 pt**; slide titles **32 pt**; body text **24 pt**; secondary text (sub-bullets, labels under pictures, captions) **20 pt**. Formulas on slides are typeset at the size of the text they belong to |
-| Text inside figures | **18 pt, one size and one typeface for all text in a figure**: titles, axis labels, ticks, legends, annotations, colorbars, labels drawn into diagrams or renders. No big title over small ticks, no tiny annotations. `figstyle.save()` forces every text item to 18 pt and prints what it changed; never pass `fontsize=` / `labelsize=`. Only formulas use the LaTeX math font |
+| Text inside figures | **16 pt, one size and one typeface for all text in a figure**: titles, axis labels, ticks, legends, annotations, colorbars, labels drawn into diagrams or renders. No big title over small ticks, no tiny annotations. `figstyle.save()` forces every text item to 18 pt and prints what it changed; never pass `fontsize=` / `labelsize=`. Only formulas use the LaTeX math font |
 | Concise slides | Slides carry **keywords and short phrases, not paragraphs**: each bullet one line (at most two), at most **6** bullet rows and about **40 words** per slide, captions one line. Full sentences, explanations and numbers to say aloud go into speaker notes (`deck.notes(...)`). If there is more to show, split it over two slides or replace the text with a figure. `deck.save()` warns when a slide breaks these limits; fix every warning |
 | Capital first letter | Every label, legend entry, annotation, axis label, caption, bullet and title **starts with a capital letter** ("Joint angle [rad]", not "joint angle [rad]"). `figstyle.save()` and `Deck` fix it automatically; still write it that way. Variables go in math (`$x$`, `$q_1$`) so they are not capitalized; the library name `one` stays lower case |
 | Line width | **1.5 pt** for every line: plot curves, axes, ticks, arrows / connectors drawn on slides |
@@ -91,8 +91,8 @@ Use the Python that passed the check for every later step.
 The sizes and fonts live in `SKILL_SCRIPTS/figstyle.py`; `slides.py`,
 `one_capture.py` and `latex_math.py` already follow them — use the helpers
 rather than hand-placing things, so the rules hold automatically. Because a
-figure is made at the size it is shown, 18 pt in the figure is 18 pt on the
-slide (a little smaller than the 20–24 pt slide text, as it should be); do not rescale figures afterwards. Paper figures reuse the same files.
+figure is made at the size it is shown, 16 pt in the figure is 16 pt on the
+slide (smaller than the 20–24 pt slide text, as it should be); do not rescale figures afterwards. Paper figures reuse the same files.
 
 If a video cannot reasonably be 720p 16:9 (e.g. a tall robot that would be
 tiny in a wide frame, or the user wants a different size), explain the problem
@@ -183,7 +183,7 @@ automatically through a scale group (`group="main"` by default) stored in
 ```python
 import sys; sys.path.insert(0, r"SKILL_SCRIPTS")
 import figstyle
-fig, ax = figstyle.figure("half")             # 18 pt, 1.5 pt lines, LaTeX labels
+fig, ax = figstyle.figure("half")             # 16 pt, 1.5 pt lines, LaTeX labels
 ax.plot(t, q, label=r"$q_1(t)$")
 ax.set_xlabel(r"$t$ [s]")
 figstyle.save(fig, "../imgs/joint_traj_half.png")   # keeps the exact slide size
@@ -197,7 +197,7 @@ or in the caption, not inside the plot.
 To put labels or arrows on a `one` render, do not draw text with PIL: show the
 render in a figstyle figure (`fig, ax = figstyle.figure("half");
 ax.imshow(img); ax.axis("off"); ax.annotate(...)`) and `figstyle.save()` it,
-so the labels are 18 pt like every other figure.
+so the labels are 16 pt like every other figure.
 
 ## 5. Slides
 
@@ -233,7 +233,7 @@ deck.save("../slides/<name>.pptx")          # prints WARNING lines: fix them all
   math; Chinese / Japanese text in the same line works.
 - Use HALF figures with `image_text` / `images([a, b])`; FULL figures with
   `image`. Do not put a FULL-size figure into a half cell (it shrinks and the
-  18 pt figure text becomes smaller) — re-make it at the right size instead.
+  16 pt figure text becomes smaller) — re-make it at the right size instead.
 - If you draw shapes / arrows on a slide directly with python-pptx, set
   `shape.line.width = Pt(1.5)` and use the slide text sizes above.
 - Videos play in the .pptx; in the PDF they appear as their poster still.
@@ -264,8 +264,8 @@ deck.save("../slides/<name>.pptx")          # prints WARNING lines: fix them all
 
   Never put a HALF figure across two columns or squeeze a FULL figure into one
   column; if a figure needs the other placement, re-make it at the other size.
-  (Scaled to the column / text width, the 18 pt figure text prints at about
-  9–10 pt, matching the paper.)
+  (Scaled to the column / text width, the 16 pt figure text prints at about
+  8.5 pt, a little smaller than the 10 pt body text, as figure text should be.)
 - If the user's venue template is single-column, use `width=\linewidth` for both
   and keep HALF figures at about half the text width (`width=0.5\linewidth`).
 - Write the paper source in `tex/`. Split a long paper into `sections/*.tex`

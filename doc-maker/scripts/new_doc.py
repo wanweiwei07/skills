@@ -29,7 +29,7 @@ MAIN_TEX = r"""\documentclass[10pt,twocolumn]{article}
 %% Figures are the SAME files as the slides (see figstyle.py):
 %%   HALF-slide figure  -> one column      \halffig{file}{caption}{label}
 %%   FULL-slide figure  -> across both     \fullfig{file}{caption}{label}
-%% Both scale the 18 pt figure text to about 9-10 pt in print.
+%% Both scale the 16 pt figure text to about 8.5 pt in print.
 \newcommand{\halffig}[3]{%%
   \begin{figure}[t]\centering
   \includegraphics[width=\columnwidth]{#1}

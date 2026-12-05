@@ -2,7 +2,7 @@ r"""Build 16:9 slides with python-pptx in the house style (see figstyle.py):
 cover title 44 pt, slide titles 32 pt, body text 24 pt, secondary text
 (sub-bullets, labels, captions) 20 pt; formulas typeset by LaTeX at the size of
 the text around them (never PowerPoint's equation editor); pictures sized for a
-HALF or FULL slide and placed as large as possible. (18 pt is only for text
+HALF or FULL slide and placed as large as possible. (16 pt is only for text
 *inside* figures.)
 
     import sys; sys.path.insert(0, r"<path to doc-maker>/scripts")

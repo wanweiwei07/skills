@@ -2,8 +2,8 @@
 
 PowerPoint's own equation editor is never used. The PNG is made so that when
 it is placed at its natural size (``w_pt`` x ``h_pt`` points) on a slide, the
-glyphs are exactly ``size_pt`` points tall, i.e. the same size as 18 pt slide
-text.
+glyphs are exactly ``size_pt`` points tall, i.e. the same size as slide
+text of that size.
 
     from latex_math import render
     png, w_pt, h_pt = render(r"$\\dot{q} = J^{+}(q)\\,v$", "../imgs/math", display=True)
