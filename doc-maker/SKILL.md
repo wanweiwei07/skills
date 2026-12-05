@@ -13,7 +13,8 @@ YYYYMMDD_<name>/          e.g. 20261122_grasp_planning   (no name given → YYYY
 ├── imgs/      screenshots rendered by those scripts
 ├── videos/    animations recorded by those scripts (+ a .png poster per video)
 ├── slides/    <name>.pptx built from imgs/ + videos/, and its exported <name>.pdf
-├── tex/       LaTeX source of the paper (main.tex) and the compiled main.pdf
+├── tex/       LaTeX source of the paper (main.tex, refs.bib) and the compiled main.pdf
+├── citations/ the PDF of every cited paper (<bibkey>.pdf) and index.md
 └── .vscode/   settings so LaTeX Workshop rebuilds the PDF on every save
 ```
 
@@ -267,8 +268,22 @@ deck.save("../slides/<name>.pptx")          # prints WARNING lines: fix them all
   9–10 pt, matching the paper.)
 - If the user's venue template is single-column, use `width=\linewidth` for both
   and keep HALF figures at about half the text width (`width=0.5\linewidth`).
-- Write the paper source in `tex/` (split into `sections/*.tex` with `\input`
-  if long; bibliography in `tex/refs.bib`).
+- Write the paper source in `tex/`. Split a long paper into `sections/*.tex`
+  with `\input`. The bibliography goes in `tex/refs.bib`.
+- Cited papers: the PDF of every cited paper goes into `<doc>/citations/`,
+  named `<bibkey>.pdf`. Cite only real papers, and give each bib entry its
+  `doi` (and `eprint` for arXiv papers) when known. Then run
+  `<python> SKILL_SCRIPTS/fetch_refs.py <doc>/tex/refs.bib --cited`.
+  It downloads open-access copies only (arXiv, and the open-access locations
+  OpenAlex lists), checks each file is a PDF, and writes
+  `citations/index.md`. Downloading files needs the user's OK. Before the
+  first run, run it with `--check` and show the user which PDFs would be
+  downloaded and from where, then ask once. Never use shadow libraries or
+  any other unauthorized source. For a paper with no open-access copy, give
+  the user its DOI link and ask them to download it with their library
+  access and save it as `citations/<bibkey>.pdf`. An entry reported as
+  "not found" may be wrong or may not exist. Fix or remove it before
+  finishing. The same applies to papers cited on slides.
 - Compile: `latexmk -xelatex -interaction=nonstopmode main.tex` inside `tex/`.
   For Chinese text uncomment `\usepackage[UTF8]{ctex}` (needs xelatex).
 - With the LaTeX Workshop extension the `.vscode/settings.json` makes VS Code

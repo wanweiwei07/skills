@@ -13,7 +13,7 @@ import json
 import os
 import re
 
-SUBDIRS = ("scripts", "imgs", "videos", "slides", "tex")
+SUBDIRS = ("scripts", "imgs", "videos", "slides", "tex", "citations")
 
 MAIN_TEX = r"""\documentclass[10pt,twocolumn]{article}
 \usepackage[a4paper,margin=1.8cm,columnsep=0.6cm]{geometry}
@@ -53,6 +53,11 @@ MAIN_TEX = r"""\documentclass[10pt,twocolumn]{article}
 \end{abstract}
 
 \section{Introduction}
+
+%% References: entries in refs.bib, the PDF of every cited paper in
+%% ../citations/<key>.pdf (fetch_refs.py downloads the open-access ones).
+%% \bibliographystyle{IEEEtran}
+%% \bibliography{refs}
 
 \end{document}
 """

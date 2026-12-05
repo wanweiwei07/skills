@@ -94,7 +94,8 @@ if you give no name):
 ├── imgs/      screenshots (rendered off screen, auto-framed so the subject is big)
 ├── videos/    animations (.mp4) + a poster image for each
 ├── slides/    <name>.pptx and the exported <name>.pdf
-└── tex/       main.tex (paper source) and main.pdf
+├── tex/       main.tex (paper source), refs.bib and main.pdf
+└── citations/ the PDF of every cited paper (<bibkey>.pdf) and index.md
 ```
 
 Keep the PDFs open in VS Code: slides are re-exported after each change, and
@@ -116,6 +117,7 @@ Every document follows the same rules, so all slides from the lab look alike.
 - A title or author list that needs two or more lines is broken into lines of about equal length, at a natural place. One author is never left alone on the last line.
 - A paragraph or bullet never ends with a line holding only a word or two. Claude rewords it so the words move up into the line above, and `check_lines.py` checks this automatically.
 - Figures have no large empty space. The content reaches close to the edges and fills its place on the slide, and this is checked automatically.
+- The PDF of every cited paper is saved in `citations/` as `<bibkey>.pdf`. Claude downloads the open-access copies (arXiv and other legal open-access sources) after asking you. For a paywalled paper it gives you the DOI link, and you save the PDF there yourself with your library access.
 - The lab logo sits in the top-right corner of every slide except the cover. To use your own, replace `doc-maker/assets/logo.png` with a transparent PNG.
 - Formulas are typeset by **LaTeX**, also on slides. PowerPoint's equation editor is never used.
 - Figures are made at the size of **half** a 16:9 slide, or of a **full** slide when half is too small.
