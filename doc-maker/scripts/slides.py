@@ -248,6 +248,9 @@ class Deck:
                 if _colon_form(t):
                     self._warn(f"bullet in the 'Label: explanation' form, write one short phrase "
                                f"without a colon: {t[:50]!r}")
+                if t.count(",") + t.count("，") >= 2:
+                    self._warn(f"bullet chains clauses with commas, keep it one short phrase: "
+                               f"{t[:50]!r}")
                 if _semicolon_form(t):
                     self._warn(f"bullet joins clauses with a semicolon, split it or keep one "
                                f"phrase: {t[:50]!r}")

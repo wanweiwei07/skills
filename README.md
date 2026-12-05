@@ -112,6 +112,7 @@ Every document follows the same rules, so all slides from the lab look alike.
 - The same object has the same size in every figure of a document. Close-ups use a fixed ×2, ×3 or ×4 zoom, and the caption states it.
 - All lines are **1.5 pt** wide, including plot curves, axes and arrows.
 - Text is written in full sentences, not in the "Label: explanation" form and not as a sentence followed by a semicolon and a short add-on clause. A sentence ends with a period, and the next one starts again with a subject ("It ...", "The robot ..."). On slides a bullet is one short phrase without a colon.
+- Sentences are short and simple, with one idea each. Claude does not chain clause after clause with commas, and `check_style.py` lists the sentences that are too long or complex.
 - A paragraph or bullet never ends with a line holding only a word or two. Claude rewords it so the words move up into the line above, and `check_lines.py` checks this automatically.
 - Figures have no large empty space. The content reaches close to the edges and fills its place on the slide, and this is checked automatically.
 - The lab logo sits in the top-right corner of every slide except the cover. To use your own, replace `doc-maker/assets/logo.png` with a transparent PNG.

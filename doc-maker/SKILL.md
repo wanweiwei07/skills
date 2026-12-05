@@ -83,6 +83,7 @@ Use the Python that passed the check for every later step.
 | Videos | **1280 × 720 (720p, 16:9)** by default |
 | No short dangling lines | A paragraph / bullet / caption must not end with a line holding only a word or two and mostly blank. **Reword** it (cut a redundant word, use a shorter phrase, or merge two short sentences) so the leftover pulls up into the line above. Slides: a wrapped line must be at least **half** full; paper: the last line of a paragraph at least **one third** full. Never fix it by shrinking the font, changing margins, or `\vspace` |
 | Sentences, not "Label: explanation" or "...; add-on" | In the paper, captions, speaker notes and any prose, write full sentences. Do not open with a phrase and a colon followed by the explanation ("Grasp planning: we sample ..."); write "We plan grasps by sampling ... It then ...". End the sentence with a period and start the next one again with a subject. On slides a bullet is one short phrase without a colon ("Antipodal grasp sampling", not "Grasp: antipodal sampling"). Likewise never join a short explanatory clause to a sentence with a semicolon ("The grasp is stable; the friction is high."). Make it a sentence of its own ("The grasp is stable. It has high friction.") or join it with a real connective (because, so, and). Lists of definitions in a table are fine. `deck.save()` warns about bullets in the colon or semicolon form |
+| Short, simple sentences | One idea per sentence. Do not chain clause after clause with commas ("The robot picks the bunny, which lies on the table, rotates it, and places it in the box, as shown in Fig. 2."). Split it into short sentences ("The robot picks the bunny from the table. It rotates the bunny and places it in the box (Fig. 2)."). Aim for at most two commas and about 25 words per sentence. `check_style.py` lists the sentences to simplify, and `deck.save()` warns about bullets with two or more commas |
 | Figures filled, no large empty space | The content of every figure reaches close to its edges: no wide blank margins, no small subject in a big empty frame, no plot squeezed into the middle by `aspect='equal'` or fixed limits. Fix it with a better view, `zoom=2` on the part that matters (caption says "x2"), HALF instead of FULL, or two panels / views side by side, never by breaking the scale group. `figstyle.save()`, `one_capture.snapshot()` and `deck.save()` print a `WARNING` for pictures with large empty areas or that do not fill their place on the slide |
 
 The sizes and fonts live in `SKILL_SCRIPTS/figstyle.py`; `slides.py`,
@@ -278,6 +279,12 @@ deck.save("../slides/<name>.pptx")          # prints WARNING lines: fix them all
   those paragraphs so the leftover words move up into the line above (the
   template already loads `microtype`, which helps), recompile, and repeat until
   it reports no short lines.
+- Hard-to-read sentences: run
+  `<python> SKILL_SCRIPTS/check_style.py <doc>/tex/main.tex`. It lists every
+  sentence with 3 or more commas, more than 30 words, a semicolon, or the
+  "Label: explanation" colon. Rewrite each one as short, simple sentences and
+  run it again until it reports none. An item list ("a, b and c") may stay
+  when it really reads better.
 
 ## 7. Finish
 
