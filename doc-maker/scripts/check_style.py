@@ -1,4 +1,5 @@
-"""Find sentences that are hard to read in a LaTeX paper (or any text file).
+"""Find sentences that are hard to read in the body text and abstract of a
+LaTeX paper (or in any text file).
 
 House style: short, simple sentences. The checker reports a sentence when it
 * chains many clauses with commas (3 or more commas),
@@ -9,8 +10,10 @@ House style: short, simple sentences. The checker reports a sentence when it
     python check_style.py <doc>/tex/main.tex [--commas 3] [--words 30]
 
 Prints each sentence with its line number and exits with 1 when any are
-found. Math, citations, labels, figures' graphics and tables are ignored;
-captions and section text are checked. Lists of items ("a, b, c and d") also
+found. Only running text is checked, which means the abstract and the body
+paragraphs. The title, author list, affiliations, keywords, section headings,
+figure and table captions, footnotes, the reference list, math and citations
+are left out. Lists of items ("a, b, c and d") also
 count as commas: rewrite the sentence or make the list a short enumeration
 only when it really reads better.
 """
@@ -20,9 +23,14 @@ import re
 import sys
 
 SKIP_ENVS = ("equation", "align", "gather", "multline", "eqnarray", "displaymath",
-             "math", "tabular", "verbatim", "lstlisting", "thebibliography", "tikzpicture")
-HEADINGS = ("title", "section", "subsection", "subsubsection", "paragraph", "caption",
-            "author")
+             "math", "tabular", "verbatim", "lstlisting", "thebibliography", "tikzpicture",
+             "figure", "table", "algorithm", "keywords", "IEEEkeywords", "IEEEbiography",
+             "acks")
+# commands whose argument is not running text (the argument may span lines)
+NOT_BODY = ("title", "author", "thanks", "affil", "affiliation", "institute", "address",
+            "email", "date", "keywords", "caption", "subcaption", "footnote", "chapter",
+            "section", "subsection", "subsubsection", "paragraph", "subparagraph",
+            "IEEEauthorblockN", "IEEEauthorblockA", "bibitem", "maketitle")
 DROP_ARG = ("label", "includegraphics", "usepackage", "documentclass", "bibliography",
             "bibliographystyle", "input", "include", "vspace", "hspace", "setlength",
             "begin", "end", "newcommand", "renewcommand", "def", "url")
@@ -41,16 +49,40 @@ def clean_line(line):
     line = re.sub(r"\$\$.*?\$\$|\\\[.*?\\\]|\\\(.*?\\\)|\$[^$]*\$", " M ", line)
     line = re.sub(r"\\(?:%s)\*?(?:\[[^\]]*\])?\{[^}]*\}" % "|".join(REF_ARG), "X", line)
     line = re.sub(r"\\(?:%s)\*?(?:\[[^\]]*\]|\{[^}]*\})*" % "|".join(DROP_ARG), " ", line)
-    line = re.sub(r"\\(?:%s)\*?(?:\[[^\]]*\])?\{([^}]*)\}" % "|".join(HEADINGS),
-                  r" \1. ", line)                                # headings: own sentence
     line = re.sub(r"\\[a-zA-Z]+\*?(?:\[[^\]]*\])?", " ", line)   # other commands
     line = line.replace("~", " ").replace("{", "").replace("}", "")
     return re.sub(r"\\.", " ", line)
 
 
+def drop_not_body(text):
+    """Blank out the title, authors, headings, captions and so on (balanced
+    braces, possibly over several lines). Newlines are kept, so line numbers
+    stay right."""
+    pat = re.compile(r"\\(?:%s)(?![a-zA-Z])\*?(?:\[[^\]]*\])?" % "|".join(NOT_BODY))
+    out, i = [], 0
+    for m in pat.finditer(text):
+        if m.start() < i:
+            continue
+        j = m.end()
+        while j < len(text) and text[j] in " \t":
+            j += 1
+        if j < len(text) and text[j] == "{":
+            depth = 0
+            for k in range(j, len(text)):
+                depth += {"{": 1, "}": -1}.get(text[k], 0)
+                if depth == 0:
+                    break
+            j = k + 1
+        out.append(text[i:m.start()])
+        out.append(re.sub(r"[^\n]", " ", text[m.start():j]))
+        i = j
+    out.append(text[i:])
+    return "".join(out)
+
+
 def body_lines(text):
-    """(line number, cleaned text) for the prose of the document."""
-    lines = text.splitlines()
+    """(line number, cleaned text) for the abstract and the body paragraphs."""
+    lines = drop_not_body(text).splitlines()
     start = next((i + 1 for i, l in enumerate(lines) if r"\begin{document}" in l), 0)
     out, skip, in_display = [], None, False
     for no, raw in enumerate(lines[start:], start + 1):

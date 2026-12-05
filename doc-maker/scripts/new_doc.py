@@ -40,6 +40,9 @@ MAIN_TEX = r"""\documentclass[10pt,twocolumn]{article}
   \caption{#2}\label{#3}\end{figure*}}
 
 \title{%(title)s}
+%% \author does not wrap: break the list by hand with \\ between names so the
+%% lines are about equal (never one author alone on the last line). Break a
+%% two-line title between phrases in the same way.
 \author{}
 \date{\today}
 

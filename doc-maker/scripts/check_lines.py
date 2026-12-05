@@ -9,6 +9,11 @@ Each hit prints the page, how full the last line is, and its text. Fix it by
 rewording the paragraph / bullet (drop a redundant word, use a shorter
 phrase) so the leftover pulls up into the line above. Never fix it by
 shrinking the font, squeezing the margins or adding \\vspace.
+It also finds unbalanced centered lines (title, author list, cover slide):
+a centered block whose last line is much shorter than the line above, such as
+a single author left alone on the last line. Fix it by breaking the lines by
+hand at a natural place (\\\\ in LaTeX, so the authors split evenly and a
+title breaks between phrases), or let slides.Deck.title() balance them.
 Exit code 1 if anything was found.
 """
 import argparse
@@ -60,6 +65,40 @@ def runts_in_page(page, min_frac=None):
     return hits
 
 
+BALANCE_MIN = 0.5   # centered block: last line at least half the line above
+
+
+def unbalanced_in_page(page):
+    """[(ratio, text, previous line)] for centered blocks (title, authors)
+    whose last line is much shorter than the one above."""
+    # LaTeX may put each line of a title in its own text block, so rows from
+    # all blocks are used: a group is a run of rows centered on the page, of
+    # the same font height, one right under the other.
+    mid, pw = page.rect.width / 2, page.rect.width
+    rows = sorted((r for rs in _blocks(page).values() for r in rs), key=lambda r: r[2])
+    centered = [r for r in rows if abs((r[0] + r[1]) / 2 - mid) < 0.03 * pw]
+    hits = []
+    group = []
+    for r in centered + [None]:
+        if group and r is not None:
+            last = group[-1]
+            same = (abs(r[4] - last[4]) < 0.15 * last[4] and
+                    0 < r[2] - last[2] < last[4] * 1.8)
+            if same:
+                group.append(r)
+                continue
+        if len(group) >= 2:
+            prev, cur = group[-2], group[-1]
+            ratio = (cur[1] - cur[0]) / (prev[1] - prev[0])
+            if ratio < BALANCE_MIN:
+                hits.append((ratio, cur[3], prev[3]))
+        group = [r] if r is not None else []
+    for r in rows:                      # \author{...} never wraps: it runs off the page
+        if r[1] > page.rect.width - 12 or r[0] < 12:
+            hits.append((None, r[3][-50:], r[3][:50]))   # None: off the page
+    return hits
+
+
 def check(pdf, min_frac=None):
     """[(page_no starting at 1, frac, text, previous line)]."""
     import fitz
@@ -68,6 +107,8 @@ def check(pdf, min_frac=None):
         for i, page in enumerate(doc):
             for frac, text, prev in runts_in_page(page, min_frac):
                 out.append((i + 1, frac, text, prev))
+            for ratio, text, prev in unbalanced_in_page(page):
+                out.append((i + 1, "off" if ratio is None else -ratio, text, prev))
     return out
 
 
@@ -80,8 +121,15 @@ def main():
     a = ap.parse_args()
     hits = check(a.pdf, a.min)
     for page, frac, text, prev in hits:
-        print(f"page {page}: last line {frac:4.0%} full: '{text}'   (after: '...{prev[-40:]}')")
-    print(f"{len(hits)} short line(s) found" if hits else "no short lines")
+        if frac == "off":
+            print(f"page {page}: line runs off the page (break it by hand with \\\\): "
+                  f"'{prev}...{text}'")
+        elif frac < 0:
+            print(f"page {page}: centered lines unbalanced, last line {-frac:4.0%} of the one "
+                  f"above: '{text}'   (above: '{prev[-50:]}')")
+        else:
+            print(f"page {page}: last line {frac:4.0%} full: '{text}'   (after: '...{prev[-40:]}')")
+    print(f"{len(hits)} short or unbalanced line(s) found" if hits else "no short lines")
     sys.exit(1 if hits else 0)
 
 

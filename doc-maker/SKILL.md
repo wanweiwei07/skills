@@ -83,7 +83,8 @@ Use the Python that passed the check for every later step.
 | Videos | **1280 × 720 (720p, 16:9)** by default |
 | No short dangling lines | A paragraph / bullet / caption must not end with a line holding only a word or two and mostly blank. **Reword** it (cut a redundant word, use a shorter phrase, or merge two short sentences) so the leftover pulls up into the line above. Slides: a wrapped line must be at least **half** full; paper: the last line of a paragraph at least **one third** full. Never fix it by shrinking the font, changing margins, or `\vspace` |
 | Sentences, not "Label: explanation" or "...; add-on" | In the paper, captions, speaker notes and any prose, write full sentences. Do not open with a phrase and a colon followed by the explanation ("Grasp planning: we sample ..."); write "We plan grasps by sampling ... It then ...". End the sentence with a period and start the next one again with a subject. On slides a bullet is one short phrase without a colon ("Antipodal grasp sampling", not "Grasp: antipodal sampling"). Likewise never join a short explanatory clause to a sentence with a semicolon ("The grasp is stable; the friction is high."). Make it a sentence of its own ("The grasp is stable. It has high friction.") or join it with a real connective (because, so, and). Lists of definitions in a table are fine. `deck.save()` warns about bullets in the colon or semicolon form |
-| Short, simple sentences | One idea per sentence. Do not chain clause after clause with commas ("The robot picks the bunny, which lies on the table, rotates it, and places it in the box, as shown in Fig. 2."). Split it into short sentences ("The robot picks the bunny from the table. It rotates the bunny and places it in the box (Fig. 2)."). Aim for at most two commas and about 25 words per sentence. `check_style.py` lists the sentences to simplify, and `deck.save()` warns about bullets with two or more commas |
+| Short, simple sentences | Applies to the abstract and the body text (and speaker notes). The title, author list, affiliations, headings, captions and the reference list are not checked. One idea per sentence. Do not chain clause after clause with commas ("The robot picks the bunny, which lies on the table, rotates it, and places it in the box, as shown in Fig. 2."). Split it into short sentences ("The robot picks the bunny from the table. It rotates the bunny and places it in the box (Fig. 2)."). Aim for at most two commas and about 25 words per sentence. `check_style.py` lists the sentences to simplify, and `deck.save()` warns about bullets with two or more commas |
+| Balanced title and author lines | When the title or the author list needs more than one line, break it so the lines are about equal and the break falls at a natural place: between phrases in a title, between names in an author list. Never leave one author or one word alone on the last line. On slides `deck.title(title, subtitle, authors=[...])` does this automatically. In LaTeX `\author{}` does not wrap, so break it by hand with `\\` between names, and break a long title between phrases. `check_lines.py` flags centered lines whose last line is less than half the one above, and lines that run off the page |
 | Figures filled, no large empty space | The content of every figure reaches close to its edges: no wide blank margins, no small subject in a big empty frame, no plot squeezed into the middle by `aspect='equal'` or fixed limits. Fix it with a better view, `zoom=2` on the part that matters (caption says "x2"), HALF instead of FULL, or two panels / views side by side, never by breaking the scale group. `figstyle.save()`, `one_capture.snapshot()` and `deck.save()` print a `WARNING` for pictures with large empty areas or that do not fill their place on the slide |
 
 The sizes and fonts live in `SKILL_SCRIPTS/figstyle.py`; `slides.py`,
@@ -206,7 +207,8 @@ then export the PDF:
 import sys; sys.path.insert(0, r"SKILL_SCRIPTS")
 from slides import Deck
 deck = Deck(math_dir="../imgs/math")       # LaTeX formula images are cached here
-deck.title("Grasp Planning with one", "Lab meeting · 2026-11-22")
+deck.title("Grasp Planning with one", "Lab meeting · 2026-11-22",
+           authors=["Alice Smith", "Bob Lee"])   # title and authors in balanced lines
 deck.image("../imgs/scene_full.png", title="Scene")                  # one FULL figure
 deck.image_text("../imgs/grasp_half.png", title="Antipodal grasp",   # HALF figure + text
                 items=["contacts on opposite faces",
@@ -278,10 +280,12 @@ deck.save("../slides/<name>.pptx")          # prints WARNING lines: fix them all
   paragraph whose last line is less than a third full (page and text). Reword
   those paragraphs so the leftover words move up into the line above (the
   template already loads `microtype`, which helps), recompile, and repeat until
-  it reports no short lines.
+  it reports no short lines. It also lists an unbalanced title or author block
+  (a lone author or word on the last line) and lines that run off the page.
+  Fix those by placing `\\` by hand so the lines are about equal.
 - Hard-to-read sentences: run
-  `<python> SKILL_SCRIPTS/check_style.py <doc>/tex/main.tex`. It lists every
-  sentence with 3 or more commas, more than 30 words, a semicolon, or the
+  `<python> SKILL_SCRIPTS/check_style.py <doc>/tex/main.tex`. It reads only
+  the abstract and the body text, and lists every sentence with 3 or more commas, more than 30 words, a semicolon, or the
   "Label: explanation" colon. Rewrite each one as short, simple sentences and
   run it again until it reports none. An item list ("a, b and c") may stay
   when it really reads better.

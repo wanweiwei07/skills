@@ -68,22 +68,34 @@ class Deck:
         self.math_dir = math_dir
 
     # ================================================================ slides
-    def title(self, title, subtitle=None):
-        """Cover: big title and subtitle as one block, centered on the slide
-        (a little above the middle, which looks centered). No logo here."""
+    def title(self, title, subtitle=None, authors=None):
+        """Cover: big title, author list and subtitle (venue, date) as one
+        block, centered on the slide (a little above the middle, which looks
+        centered). No logo here.
+
+        Lines are broken by balance_lines(): when the title or the author list
+        needs two lines, both lines get about the same length (never one
+        author or one word left alone on the last line). Authors break only
+        between names. ``authors`` is a list of names or one string."""
         s = self._blank()
         tw = W - Inches(1.6)
-        n = max(1, math.ceil(_text_width_pt(title, COVER_PT) / (tw / EMU_PER_PT * 0.95)))
-        title_h = line_h(COVER_PT) * n
-        gap2 = Inches(0.3)
-        sub_h = line_h(BODY_PT) if subtitle else 0
-        total = title_h + (gap2 + sub_h if subtitle else 0)
-        y = (H - total) / 2 - Inches(0.2)
-        self._text(s, title, Inches(0.8), y, tw, title_h, size=COVER_PT, bold=True, center=True)
-        y += title_h + gap2
+        max_pt = tw / EMU_PER_PT * 0.95
+        gray = RGBColor(0x55, 0x55, 0x55)
+        blocks = [(balance_lines(title, COVER_PT, max_pt, bold=True), COVER_PT, True, TEXT_COLOR)]
+        if authors:
+            if not isinstance(authors, str):
+                authors = ", ".join(authors[:-1]) + (" and " if len(authors) > 1 else "") + authors[-1]
+            blocks.append((balance_lines(authors, BODY_PT, max_pt, units="names"),
+                           BODY_PT, False, TEXT_COLOR))
         if subtitle:
-            self._text(s, subtitle, Inches(0.8), y, tw, sub_h,
-                       size=BODY_PT, center=True, color=RGBColor(0x55, 0x55, 0x55))
+            blocks.append((balance_lines(subtitle, BODY_PT, max_pt), BODY_PT, False, gray))
+        gap2 = Inches(0.3)
+        heights = [line_h(size) * len(lines) for lines, size, _, _ in blocks]
+        y = (H - sum(heights) - gap2 * (len(blocks) - 1)) / 2 - Inches(0.2)
+        for (lines, size, bold, color), h in zip(blocks, heights):
+            self._text(s, "\n".join(lines), Inches(0.8), y, tw, h, size=size, bold=bold,
+                       center=True, color=color)
+            y += h + gap2
         return s
 
     def bullets(self, title, items):
@@ -333,6 +345,51 @@ class Deck:
 
 
 _FONT = None
+_WEAK_END = {"a", "an", "the", "of", "for", "and", "or", "in", "on", "with", "to", "by",
+             "from", "via", "at", "as"}
+
+
+def balance_lines(text, size, max_pt, bold=False, units="words"):
+    """Break ``text`` into the fewest lines that fit ``max_pt``, with the
+    lines as equal in length as possible (no lone word or author on the last
+    line). ``units="names"`` breaks an author list only between names
+    ("A, B, C and D"). Text that already holds "\\n" is kept as written."""
+    import re
+    if "\n" in text:
+        return text.split("\n")
+    if units == "names":
+        toks = [t for t in re.split(r"(?<=,)\s+|\s+(?=and\s)", text.strip()) if t]
+    else:
+        toks = text.split()
+    k = 1.07 if bold else 1.0                      # bold Arial is a little wider
+    width = lambda a, b: _text_width_pt(" ".join(toks[a:b]), size) * k
+    n_tok = len(toks)
+    for n in range(1, n_tok + 1):
+        # best[i][j]: (cost, breaks) for toks[:i] in j lines; cost = longest line,
+        # plus a penalty for a line ending in a weak word ("of", "and") and a
+        # small bonus for a break after a comma or colon (between phrases)
+        best = {(0, 0): (0.0, [])}
+        for j in range(1, n + 1):
+            for i in range(j, n_tok + 1):
+                cand = None
+                for h in range(j - 1, i):
+                    if (h, j - 1) not in best:
+                        continue
+                    w = width(h, i)
+                    if w > max_pt and i - h > 1:
+                        continue
+                    end = toks[i - 1] if i < n_tok and units == "words" else ""
+                    bonus = (0.2 * max_pt if end.lower() in _WEAK_END else      # "... of"
+                             -0.05 * max_pt if end[-1:] in ",:;" else 0)      # phrase break
+                    c = max(best[(h, j - 1)][0], w) + bonus
+                    if cand is None or c < cand[0]:
+                        cand = (c, best[(h, j - 1)][1] + [i])
+                if cand:
+                    best[(i, j)] = cand
+        if (n_tok, n) in best:
+            cuts = [0] + best[(n_tok, n)][1]
+            return [" ".join(toks[a:b]) for a, b in zip(cuts, cuts[1:])]
+    return [text]
 
 
 def _text_width_pt(s, size):
