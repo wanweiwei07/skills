@@ -245,6 +245,9 @@ class Deck:
             subs = it if isinstance(it, (list, tuple)) else None
             for t in (subs or [it]):
                 t = fs.cap_first(t)
+                if _colon_form(t):
+                    self._warn(f"bullet in the 'Label: explanation' form, write one short phrase "
+                               f"without a colon: {t[:50]!r}")
                 size, mark, indent = (SMALL_PT, "– ", Inches(0.4)) if subs else (BODY_PT, "• ", 0)
                 rw = w - indent
                 if "$" in t:
@@ -370,6 +373,15 @@ def _last_line_frac(pdf):
     left = min(r[0] for r in rows)
     width = max(r[2] for r in rows) - left
     return (rows[-1][2] - rows[-1][0]) / width if width > 0 else None
+
+
+def _colon_form(text):
+    """True for 'Label: explanation' bullets (a short lead phrase, a colon, more
+    text). Colons inside math and times like 10:30 do not count."""
+    import re
+    plain = re.sub(r"\$[^$]*\$", "M", text)
+    m = re.match(r"\s*([^:：]{1,40})[:：]\s*\S", plain)
+    return bool(m) and not re.search(r"\d[:：]\d", plain)
 
 
 def _word_count(text):

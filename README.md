@@ -102,21 +102,22 @@ the LaTeX PDF is rebuilt every time you save `main.tex`.
 
 ### House style
 
-Every document follows the same rules, so all slides from the lab look alike:
+Every document follows the same rules, so all slides from the lab look alike.
 
-- Slide text: cover title **44 pt**, slide titles **32 pt**, body **24 pt**, secondary text (sub-bullets, labels, captions) **20 pt**
-- Text inside figures (plots, diagrams): **18 pt**, one size and one typeface for every piece of text in a figure (enforced when the figure is saved)
-- Concise slides: keywords and short phrases, not paragraphs; one-line bullets, at most 6 bullets and about 40 words per slide; full sentences go into speaker notes
-- Every label, legend entry, annotation, caption and bullet starts with a capital letter
-- Arrows use an open head made of two lines, never a filled black triangle
-- Consistent scale: the same object has the same size in every figure of a document; close-ups use a fixed ×2 / ×3 / ×4 zoom, stated in the caption
-- **1.5 pt** lines (plot curves, axes, arrows)
-- No short dangling lines: when a paragraph or bullet ends with a line holding only a word or two, Claude rewords it so the words move up into the line above (checked automatically with `check_lines.py`)
-- Figures filled: no large empty space in a figure; the content reaches close to the edges and fills its place on the slide (checked automatically)
-- Lab logo in the top-right corner of every slide except the cover; replace `doc-maker/assets/logo.png` (transparent PNG) to use your own
-- Formulas typeset by **LaTeX**, also on slides (never PowerPoint's equation editor)
-- Figures made at the size of **half** a 16:9 slide, or a **full** slide when half is too small
-- Videos **1280×720 (720p, 16:9)** by default; Claude asks you if that does not fit
+- The cover title is **44 pt**, slide titles are **32 pt**, body text is **24 pt**, and secondary text (sub-bullets, labels, captions) is **20 pt**.
+- Text inside figures is **18 pt**. All text in one figure has the same size and typeface, and this is enforced when the figure is saved.
+- Slides are concise. They use keywords and short phrases instead of paragraphs, with one-line bullets, at most 6 bullets and about 40 words per slide. Full sentences go into the speaker notes.
+- Every label, legend entry, annotation, caption and bullet starts with a capital letter.
+- Arrows use an open head made of two lines, never a filled black triangle.
+- The same object has the same size in every figure of a document. Close-ups use a fixed ×2, ×3 or ×4 zoom, and the caption states it.
+- All lines are **1.5 pt** wide, including plot curves, axes and arrows.
+- Text is written in full sentences, not in the "Label: explanation" form. A sentence ends with a period, and the next one starts again with a subject ("It ...", "The robot ..."). On slides a bullet is one short phrase without a colon.
+- A paragraph or bullet never ends with a line holding only a word or two. Claude rewords it so the words move up into the line above, and `check_lines.py` checks this automatically.
+- Figures have no large empty space. The content reaches close to the edges and fills its place on the slide, and this is checked automatically.
+- The lab logo sits in the top-right corner of every slide except the cover. To use your own, replace `doc-maker/assets/logo.png` with a transparent PNG.
+- Formulas are typeset by **LaTeX**, also on slides. PowerPoint's equation editor is never used.
+- Figures are made at the size of **half** a 16:9 slide, or of a **full** slide when half is too small.
+- Videos are **1280×720 (720p, 16:9)** by default. Claude asks you if that does not fit.
 
 ## 3. Requirements
 
