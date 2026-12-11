@@ -54,8 +54,9 @@ EMU_PER_PT = 12700
 DEFAULT_LOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "logo.png")
 MAX_ROWS = 6            # bullet rows (incl. sub-bullets) per slide
 MAX_WORDS = 40          # words of text per slide (a CJK character counts 1/2)
-LOGO_H = Inches(0.85)                   # logo height in the title bar
-LOGO_TOP = Inches(0.15)                 # gap above the logo
+LOGO_H = Inches(1.0)                    # logo height in the title bar
+LOGO_TOP = Inches(0.22)                 # gap above the logo
+LOGO_RIGHT = Inches(0.4)                # gap right of the logo (= title's left inset)
 
 
 class Deck:
@@ -212,13 +213,13 @@ class Deck:
             return 0
         iw, ih = Image.open(self.logo).size
         lw = int(LOGO_H * iw / ih)
-        s.shapes.add_picture(self.logo, int(W - MARGIN - lw), int(LOGO_TOP), lw, LOGO_H)
+        s.shapes.add_picture(self.logo, int(W - LOGO_RIGHT - lw), int(LOGO_TOP), lw, LOGO_H)
         return lw
 
     def _title(self, s, title):
         lw = self._logo(s)
-        right = lw + Inches(0.25) if lw else 0
-        self._text(s, title, Inches(0.4), LOGO_TOP, W - Inches(0.8) - right, LOGO_H,
+        right = lw + LOGO_RIGHT + Inches(0.3) if lw else Inches(0.4)
+        self._text(s, title, Inches(0.4), LOGO_TOP, W - Inches(0.4) - right, LOGO_H,
                    size=TITLE_PT, bold=True)
         return TITLE_H
 
