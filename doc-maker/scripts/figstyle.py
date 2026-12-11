@@ -22,10 +22,10 @@ import shutil
 # ---- slide geometry (inches); must match slides.py ------------------------
 SLIDE_W, SLIDE_H = 13.333, 7.5
 MARGIN = 0.25
-TITLE_H = 1.3             # title bar, tall enough for the logo on the right
+TITLE_H = 1.4             # title bar, tall enough for the logo on the right
 GAP = 0.15
 CONTENT_W = SLIDE_W - 2 * MARGIN                    # 12.833
-CONTENT_H = SLIDE_H - TITLE_H - MARGIN              # 5.95
+CONTENT_H = SLIDE_H - TITLE_H - MARGIN              # 5.85
 HALF_W = (CONTENT_W - GAP) / 2                      # 6.342
 
 SIZES_IN = {

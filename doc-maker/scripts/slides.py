@@ -54,7 +54,7 @@ EMU_PER_PT = 12700
 DEFAULT_LOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "logo.png")
 MAX_ROWS = 6            # bullet rows (incl. sub-bullets) per slide
 MAX_WORDS = 40          # words of text per slide (a CJK character counts 1/2)
-LOGO_H = Inches(1.0)                    # logo height in the title bar
+LOGO_H = Inches(1.1)                    # logo height = two lines of 32 pt title
 LOGO_TOP = Inches(0.22)                 # gap above the logo
 LOGO_RIGHT = Inches(0.4)                # gap right of the logo (= title's left inset)
 
