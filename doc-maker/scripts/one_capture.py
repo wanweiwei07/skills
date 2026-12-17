@@ -11,7 +11,7 @@ Usage from a figure script inside <doc>/scripts/:
 
     base = ovw.World(win_size=(1280, 720), visible=False)
     ossop.frame().attach_to(base.scene)
-    cap = OffscreenCapture(base, layout="half")   # "half" | "full" | "video"
+    cap = OffscreenCapture(base, layout="half")   # "half" | "full" | "cover" | "video"
     cap.frame(robot, view="auto")                 # target fills the picture
     cap.snapshot("../imgs/robot_half.png")
 

@@ -8,7 +8,8 @@ HALF or FULL slide and placed as large as possible. (16 pt is only for text
     import sys; sys.path.insert(0, r"<path to doc-maker>/scripts")
     from slides import Deck
     deck = Deck(math_dir="../imgs/math")
-    deck.title("Grasp Planning with one", "Lab meeting · 2026-11-22")
+    deck.title("Grasp Planning with one", "Lab meeting · 2026-11-22",
+               image="../imgs/cover.png")                               # layout="cover"
     deck.image("../imgs/scene_full.png", title="Scene")                 # FULL figure
     deck.image_text("../imgs/grasp_half.png", title="Antipodal grasp",  # HALF figure + text
                     items=["contacts on opposite faces",
@@ -54,6 +55,9 @@ EMU_PER_PT = 12700
 DEFAULT_LOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "logo.png")
 MAX_ROWS = 6            # bullet rows (incl. sub-bullets) per slide
 MAX_WORDS = 40          # words of text per slide (a CJK character counts 1/2)
+ACCENT = RGBColor(0xFF, 0xC0, 0x00)      # yellow of the logo's helmet
+COVER_BAR = [(0.67, RGBColor(0x1B, 0x1F, 0x26)), (0.11, ACCENT),   # plain cover, logo colors
+             (0.11, RGBColor(0x00, 0xB0, 0x50)), (0.11, RGBColor(0xE0, 0x00, 0x00))]
 LOGO_H = Inches(1.1)                    # logo height = two lines of 32 pt title
 LOGO_TOP = Inches(0.22)                 # gap above the logo
 LOGO_RIGHT = Inches(0.4)                # gap right of the logo (= title's left inset)
@@ -69,17 +73,34 @@ class Deck:
         self.math_dir = math_dir
 
     # ================================================================ slides
-    def title(self, title, subtitle=None, authors=None):
-        """Cover: big title, author list and subtitle (venue, date) as one
-        block, centered on the slide (a little above the middle, which looks
-        centered). No logo here.
+    def title(self, title, subtitle=None, authors=None, image=None):
+        """Cover: big title, yellow rule, author list and subtitle (venue,
+        date), left-aligned and centered vertically. No logo here.
+
+        ``image`` is a picture of the talk's subject on a white background,
+        made at the "cover" size (OffscreenCapture(base, layout="cover")); it
+        fills the right side. Without it the cover falls back to a plain color
+        bar on the left edge and save() warns; ``image=False`` asks for the
+        plain cover on purpose (no warning).
 
         Lines are broken by balance_lines(): when the title or the author list
         needs two lines, both lines get about the same length (never one
         author or one word left alone on the last line). Authors break only
         between names. ``authors`` is a list of names or one string."""
         s = self._blank()
-        tw = W - Inches(1.6)
+        if image:
+            iw, ih = (Inches(v) for v in fs.SIZES_IN["cover"])
+            x, tw = Inches(0.8), W - Inches(0.8) - Inches(0.3) - iw - MARGIN
+            self._fit_picture(s, image, W - MARGIN - iw, (H - ih) / 2, iw, ih)
+        else:
+            x, tw = Inches(1.1), W - Inches(1.1) - Inches(0.8)
+            top = 0
+            for frac, color in COVER_BAR:
+                self._rect(s, 0, top, Inches(0.35), H * frac, color)
+                top += H * frac
+            if image is None:
+                self._warn("the cover has no picture: render the subject of the talk with "
+                           "layout='cover' and pass deck.title(..., image=...)")
         max_pt = tw / EMU_PER_PT * 0.95
         gray = RGBColor(0x55, 0x55, 0x55)
         blocks = [(balance_lines(title, COVER_PT, max_pt, bold=True), COVER_PT, True, TEXT_COLOR)]
@@ -90,13 +111,17 @@ class Deck:
                            BODY_PT, False, TEXT_COLOR))
         if subtitle:
             blocks.append((balance_lines(subtitle, BODY_PT, max_pt), BODY_PT, False, gray))
-        gap2 = Inches(0.3)
+        gap, rule_gap = Inches(0.3), Inches(0.2)       # rule_gap: above and below the rule
         heights = [line_h(size) * len(lines) for lines, size, _, _ in blocks]
-        y = (H - sum(heights) - gap2 * (len(blocks) - 1)) / 2 - Inches(0.2)
-        for (lines, size, bold, color), h in zip(blocks, heights):
-            self._text(s, "\n".join(lines), Inches(0.8), y, tw, h, size=size, bold=bold,
-                       center=True, color=color)
-            y += h + gap2
+        y = (H - sum(heights) - 2 * rule_gap - gap * max(0, len(blocks) - 2)) / 2
+        for n, ((lines, size, bold, color), h) in enumerate(zip(blocks, heights)):
+            self._text(s, "\n".join(lines), x, y, tw, h, size=size, bold=bold, color=color)
+            y += h
+            if n == 0:
+                self._rect(s, x, y + rule_gap, Inches(1.5), Inches(0.08), ACCENT)
+                y += 2 * rule_gap + Inches(0.08)
+            else:
+                y += gap
         return s
 
     def bullets(self, title, items):
@@ -206,6 +231,14 @@ class Deck:
     # ============================================================ internals
     def _blank(self):
         return self.prs.slides.add_slide(self.prs.slide_layouts[6])
+
+    def _rect(self, s, x, y, w, h, color):
+        from pptx.enum.shapes import MSO_SHAPE
+        r = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, int(x), int(y), int(w), int(h))
+        r.fill.solid()
+        r.fill.fore_color.rgb = color
+        r.line.fill.background()
+        r.shadow.inherit = False
 
     def _logo(self, s):
         """Logo in the top-right corner of the title bar; returns its width."""
@@ -358,12 +391,19 @@ def balance_lines(text, size, max_pt, bold=False, units="words"):
     import re
     if "\n" in text:
         return text.split("\n")
+    text = " ".join(text.split())
     if units == "names":
-        toks = [t for t in re.split(r"(?<=,)\s+|\s+(?=and\s)", text.strip()) if t]
+        spans = [m.span() for m in re.finditer(r"(?:and )?[^,，、]+?(?:[,，、]|(?= and )|$)", text)]
     else:
-        toks = text.split()
+        # words; Chinese / Japanese has no spaces, so every character is a unit
+        # (closing punctuation stays with the character before it)
+        cjk = r"\u3040-\u30ff\u3400-\u9fff"
+        spans = [m.span() for m in re.finditer(
+            rf"[{cjk}][，。、：；！？）」』】》ー]*|[^\s{cjk}]+", text)]
+    toks = [text[a:b].strip() for a, b in spans]
+    line = lambda a, b: text[spans[a][0]:spans[b - 1][1]].strip()
     k = 1.07 if bold else 1.0                      # bold Arial is a little wider
-    width = lambda a, b: _text_width_pt(" ".join(toks[a:b]), size) * k
+    width = lambda a, b: _text_width_pt(line(a, b), size) * k
     n_tok = len(toks)
     for n in range(1, n_tok + 1):
         # best[i][j]: (cost, breaks) for toks[:i] in j lines; cost = longest line,
@@ -389,7 +429,7 @@ def balance_lines(text, size, max_pt, bold=False, units="words"):
                     best[(i, j)] = cand
         if (n_tok, n) in best:
             cuts = [0] + best[(n_tok, n)][1]
-            return [" ".join(toks[a:b]) for a, b in zip(cuts, cuts[1:])]
+            return [line(a, b) for a, b in zip(cuts, cuts[1:])]
     return [text]
 
 

@@ -79,6 +79,7 @@ Use the Python that passed the check for every later step.
 | Capital first letter | Every label, legend entry, annotation, axis label, caption, bullet and title **starts with a capital letter** ("Joint angle [rad]", not "joint angle [rad]"). `figstyle.save()` and `Deck` fix it automatically; still write it that way. Variables go in math (`$x$`, `$q_1$`) so they are not capitalized; the library name `one` stays lower case |
 | Line width | **1.5 pt** for every line: plot curves, axes, ticks, arrows / connectors drawn on slides |
 | Arrows | **Open arrow head made of two lines** (`->`), never a filled black triangle. In plots: `ax.annotate("Contact", xy=..., xytext=..., arrowprops=figstyle.ARROW)` (`figstyle.save()` converts filled heads; do not use `ax.arrow()`). On slides: `deck.arrow(x1, y1, x2, y2, label=...)` (inches from the top-left corner) |
+| Cover | White background, title block on the left, a picture of the talk's subject on the right. **Always render that picture**, also when the user does not mention the cover: a scene from this talk (the robot, gripper or object it is about), not a generic one. Use `OffscreenCapture(base, layout="cover")` with `frame(subject, view=..., group=None)`, because the cover is outside the scale groups. Choose a view in which the robot reaches or faces left, toward the title. Pass it as `deck.title(..., image=...)`. Without a picture the cover falls back to a plain color bar and `save()` warns. Use that only when nothing can be rendered or the user asks for it (`image=False`) |
 | Logo | On **every slide except the cover**: the lab logo (`assets/logo.png`, transparent background) sits in the top-right corner of the title bar, 1.1 in tall (two lines of the 32 pt title, so its lettering is close to the 16 pt figure text), 0.22 in from the top and 0.4 in from the right edge (the same inset as the title on the left). Keep that corner free. The cover has no logo. `Deck(logo=None)` only if the user asks for no logo, `Deck(logo="path.png")` for another logo |
 | Formulas | Typeset by **LaTeX** — in slides too. Never use PowerPoint's equation editor or Unicode pseudo-math |
 | Figure size | Made at the exact size of a **HALF** slide (6.34 × 5.85 in) or a **FULL** slide (12.83 × 5.85 in) of a 16:9 deck. Try HALF first; use FULL only when the content does not fit legibly in half |
@@ -210,7 +211,8 @@ import sys; sys.path.insert(0, r"SKILL_SCRIPTS")
 from slides import Deck
 deck = Deck(math_dir="../imgs/math")       # LaTeX formula images are cached here
 deck.title("Grasp Planning with one", "Lab meeting · 2026-11-22",
-           authors=["Alice Smith", "Bob Lee"])   # title and authors in balanced lines
+           authors=["Alice Smith", "Bob Lee"],   # title and authors in balanced lines
+           image="../imgs/cover.png")            # subject of the talk, layout="cover"
 deck.image("../imgs/scene_full.png", title="Scene")                  # one FULL figure
 deck.image_text("../imgs/grasp_half.png", title="Antipodal grasp",   # HALF figure + text
                 items=["contacts on opposite faces",

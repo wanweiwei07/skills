@@ -31,6 +31,7 @@ HALF_W = (CONTENT_W - GAP) / 2                      # 6.342
 SIZES_IN = {
     "full": (CONTENT_W, CONTENT_H),
     "half": (HALF_W, CONTENT_H),
+    "cover": (5.2, 6.0),      # picture on the right side of the cover slide
 }
 DPI = 200                       # pixels per inch for raster figures / renders
 VIDEO_SIZE = (1280, 720)        # every video: 720p 16:9
