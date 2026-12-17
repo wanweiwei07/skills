@@ -119,7 +119,7 @@ Every document follows the same rules, so all slides from the lab look alike.
 - A paragraph or bullet never ends with a line holding only a word or two. Claude rewords it so the words move up into the line above, and `check_lines.py` checks this automatically.
 - Figures have no large empty space. The content reaches close to the edges and fills its place on the slide, and this is checked automatically.
 - The PDF of every cited paper is saved in `citations/` as `<bibkey>.pdf`. Claude downloads the open-access copies (arXiv and other legal open-access sources) after asking you. For a paywalled paper it gives you the DOI link, and you save the PDF there yourself with your library access.
-- The cover has a white background, with the title on the left and a picture of the talk's subject on the right. Claude renders this picture with `one` for each talk. If there is nothing to render, the cover uses a plain bar in the logo colors instead.
+- The cover shows the lab's Workman at work when the talk fits one of four fields. He drills for industry, prunes a plant for agriculture, pipettes for biology and chemistry, and cuts food for cooking and housework. Claude chooses the figure from the content of the talk. Theory talks and other subjects get the same cover without a figure.
 - The lab logo sits in the top-right corner of every slide except the cover. To use your own, replace `doc-maker/assets/logo.png` with a transparent PNG.
 - Formulas are typeset by **LaTeX**, also on slides. PowerPoint's equation editor is never used.
 - Figures are made at the size of **half** a 16:9 slide, or of a **full** slide when half is too small.

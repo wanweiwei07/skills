@@ -9,7 +9,7 @@ HALF or FULL slide and placed as large as possible. (16 pt is only for text
     from slides import Deck
     deck = Deck(math_dir="../imgs/math")
     deck.title("Grasp Planning with one", "Lab meeting · 2026-11-22",
-               image="../imgs/cover.png")                               # layout="cover"
+               scene="industry")         # "garden" | "lab" | "kitchen" | None (no figure)
     deck.image("../imgs/scene_full.png", title="Scene")                 # FULL figure
     deck.image_text("../imgs/grasp_half.png", title="Antipodal grasp",  # HALF figure + text
                     items=["contacts on opposite faces",
@@ -56,8 +56,9 @@ DEFAULT_LOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "a
 MAX_ROWS = 6            # bullet rows (incl. sub-bullets) per slide
 MAX_WORDS = 40          # words of text per slide (a CJK character counts 1/2)
 ACCENT = RGBColor(0xFF, 0xC0, 0x00)      # yellow of the logo's helmet
-COVER_BAR = [(0.67, RGBColor(0x1B, 0x1F, 0x26)), (0.11, ACCENT),   # plain cover, logo colors
-             (0.11, RGBColor(0x00, 0xB0, 0x50)), (0.11, RGBColor(0xE0, 0x00, 0x00))]
+COVER_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "cover")
+COVER_BAND = int(Inches(0.56))           # hazard stripe at the bottom of background.png
+SCENES = ("industry", "garden", "lab", "kitchen")       # Workman figures in assets/cover
 LOGO_H = Inches(1.1)                    # logo height = two lines of 32 pt title
 LOGO_TOP = Inches(0.22)                 # gap above the logo
 LOGO_RIGHT = Inches(0.4)                # gap right of the logo (= title's left inset)
@@ -73,34 +74,39 @@ class Deck:
         self.math_dir = math_dir
 
     # ================================================================ slides
-    def title(self, title, subtitle=None, authors=None, image=None):
-        """Cover: big title, yellow rule, author list and subtitle (venue,
-        date), left-aligned and centered vertically. No logo here.
+    def title(self, title, subtitle=None, authors=None, scene=None, image=None):
+        """Cover: drawing-paper background with a hazard stripe, big title,
+        yellow rule, author list and subtitle (venue, date), left-aligned. No
+        logo here, the Workman figure of the logo takes its place.
 
-        ``image`` is a picture of the talk's subject on a white background,
-        made at the "cover" size (OffscreenCapture(base, layout="cover")); it
-        fills the right side. Without it the cover falls back to a plain color
-        bar on the left edge and save() warns; ``image=False`` asks for the
-        plain cover on purpose (no warning).
+        ``scene`` puts the Workman at work on the right. Choose it from the
+        content of the talk: "industry" (drilling), "garden" (pruning), "lab"
+        (pipetting) or "kitchen" (cutting food). None: no figure, for a theory
+        talk or a subject outside these fields.
+        ``image`` shows a picture of your own there instead (white background,
+        OffscreenCapture(base, layout="cover")).
 
         Lines are broken by balance_lines(): when the title or the author list
         needs two lines, both lines get about the same length (never one
         author or one word left alone on the last line). Authors break only
         between names. ``authors`` is a list of names or one string."""
+        if scene is not None and scene not in SCENES:
+            raise ValueError(f"scene must be one of {SCENES} or None, not {scene!r}")
         s = self._blank()
+        s.shapes.add_picture(os.path.join(COVER_DIR, "background.png"), 0, 0, W, H)
+        floor = H - COVER_BAND                         # top of the hazard stripe
+        x, tw = Inches(0.8), W - Inches(1.6)
         if image:
             iw, ih = (Inches(v) for v in fs.SIZES_IN["cover"])
-            x, tw = Inches(0.8), W - Inches(0.8) - Inches(0.3) - iw - MARGIN
-            self._fit_picture(s, image, W - MARGIN - iw, (H - ih) / 2, iw, ih)
-        else:
-            x, tw = Inches(1.1), W - Inches(1.1) - Inches(0.8)
-            top = 0
-            for frac, color in COVER_BAR:
-                self._rect(s, 0, top, Inches(0.35), H * frac, color)
-                top += H * frac
-            if image is None:
-                self._warn("the cover has no picture: render the subject of the talk with "
-                           "layout='cover' and pass deck.title(..., image=...)")
+            tw = W - x - Inches(0.3) - iw - MARGIN
+            self._fit_picture(s, image, W - MARGIN - iw, (floor - ih) / 2, iw, ih)
+        elif scene:
+            path = os.path.join(COVER_DIR, scene + ".png")
+            iw, ih = Image.open(path).size
+            fw = Inches(6.3)
+            fh = int(fw * ih / iw)
+            s.shapes.add_picture(path, int(W - fw), int(floor - fh), fw, fh)
+            tw = Inches(6.7)                           # up to the figure's elbow
         max_pt = tw / EMU_PER_PT * 0.95
         gray = RGBColor(0x55, 0x55, 0x55)
         blocks = [(balance_lines(title, COVER_PT, max_pt, bold=True), COVER_PT, True, TEXT_COLOR)]
@@ -113,7 +119,7 @@ class Deck:
             blocks.append((balance_lines(subtitle, BODY_PT, max_pt), BODY_PT, False, gray))
         gap, rule_gap = Inches(0.3), Inches(0.2)       # rule_gap: above and below the rule
         heights = [line_h(size) * len(lines) for lines, size, _, _ in blocks]
-        y = (H - sum(heights) - 2 * rule_gap - gap * max(0, len(blocks) - 2)) / 2
+        y = (floor - sum(heights) - 2 * rule_gap - gap * max(0, len(blocks) - 2)) / 2
         for n, ((lines, size, bold, color), h) in enumerate(zip(blocks, heights)):
             self._text(s, "\n".join(lines), x, y, tw, h, size=size, bold=bold, color=color)
             y += h
@@ -406,9 +412,12 @@ def balance_lines(text, size, max_pt, bold=False, units="words"):
     width = lambda a, b: _text_width_pt(line(a, b), size) * k
     n_tok = len(toks)
     for n in range(1, n_tok + 1):
-        # best[i][j]: (cost, breaks) for toks[:i] in j lines; cost = longest line,
-        # plus a penalty for a line ending in a weak word ("of", "and") and a
-        # small bonus for a break after a comma or colon (between phrases)
+        # best[i][j]: (cost, breaks) for toks[:i] in j lines; cost = squared
+        # distance of every line from the average length (so neither the first
+        # nor the last line is left with one short word), plus a penalty for a
+        # line ending in a weak word ("of", "and") and a small bonus for a
+        # break after a comma or colon (between phrases)
+        mean = width(0, n_tok) / n
         best = {(0, 0): (0.0, [])}
         for j in range(1, n + 1):
             for i in range(j, n_tok + 1):
@@ -420,9 +429,9 @@ def balance_lines(text, size, max_pt, bold=False, units="words"):
                     if w > max_pt and i - h > 1:
                         continue
                     end = toks[i - 1] if i < n_tok and units == "words" else ""
-                    bonus = (0.2 * max_pt if end.lower() in _WEAK_END else      # "... of"
-                             -0.05 * max_pt if end[-1:] in ",:;" else 0)      # phrase break
-                    c = max(best[(h, j - 1)][0], w) + bonus
+                    bonus = (0.04 if end.lower() in _WEAK_END else             # "... of"
+                             -0.01 if end[-1:] in ",:;" and units == "words" else 0)
+                    c = best[(h, j - 1)][0] + ((w - mean) / max_pt) ** 2 + bonus
                     if cand is None or c < cand[0]:
                         cand = (c, best[(h, j - 1)][1] + [i])
                 if cand:
