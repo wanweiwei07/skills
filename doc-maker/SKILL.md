@@ -210,7 +210,7 @@ then export the PDF:
 import sys; sys.path.insert(0, r"SKILL_SCRIPTS")
 from slides import Deck
 deck = Deck(math_dir="../imgs/math")       # LaTeX formula images are cached here
-deck.title("Grasp Planning with one", "Lab meeting · 2026-11-22",
+deck.title("Screw Fastening with one", "Lab meeting · 2026-11-22",
            authors=["Alice Smith", "Bob Lee"],   # title and authors in balanced lines
            scene="industry")                     # field of the talk, or leave out: see "Cover"
 deck.image("../imgs/scene_full.png", title="Scene")                  # one FULL figure
