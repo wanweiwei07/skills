@@ -124,32 +124,29 @@ class OffscreenCapture:
         """Camera distance at the group's scale. view_h = world height seen
         across the image at the target (same for HALF, FULL and video, which
         all fill the same slide height)."""
-        import json
         import sys
         tan = np.tan(np.radians(self.base.camera.fov) / 2)
         need = 2 * dist_fit * tan * zoom              # view_h this subject needs
-        try:
-            with open(self.scale_file, encoding="utf-8") as f:
-                table = json.load(f)
-        except (OSError, ValueError):
-            table = {}
-        entry = table.get(group)
         me = os.path.basename(sys.argv[0]) or "?"
-        if update and zoom == 1 and (entry is None or need > entry["view_h"] * 1.001):
-            if entry is not None:
-                others = [u for u in entry.get("used_by", []) if u != me]
-                print(f"one_capture: scale group '{group}' grows to fit this subject "
-                      f"({entry['view_h']:.3g} -> {need:.3g} m image height). Re-run "
-                      f"{', '.join(others) or 'the earlier figure scripts'} so all figures match.")
-            entry = {"view_h": need, "used_by": (entry or {}).get("used_by", [])}
-        if entry is None:                             # close-up before any overview
-            return dist_fit
-        if update and me not in entry["used_by"]:
-            entry["used_by"].append(me)
-        if update:
-            table[group] = entry
-            with open(self.scale_file, "w", encoding="utf-8") as f:
-                json.dump(table, f, indent=2)
+        with _ScaleFile(self.scale_file) as table:    # one figure script at a time
+            entry, changed = table.get(group), False
+            if update and zoom == 1 and (entry is None or need > entry["view_h"] * 1.001):
+                if entry is not None:
+                    others = [u for u in entry.get("used_by", []) if u != me]
+                    print(f"one_capture: scale group '{group}' grows to fit this subject "
+                          f"({entry['view_h']:.3g} -> {need:.3g} m image height). Re-run "
+                          f"{', '.join(others) or 'the earlier figure scripts'} so all "
+                          f"figures match.")
+                entry = {"view_h": need, "used_by": (entry or {}).get("used_by", [])}
+                changed = True
+            if entry is None:                         # close-up before any overview
+                return dist_fit
+            if update and me not in entry["used_by"]:
+                entry["used_by"].append(me)
+                changed = True
+            if changed:                               # the file is written only when it changes
+                table[group] = entry
+                table.save()
         return entry["view_h"] / zoom / (2 * tan)
 
     def snapshot(self, path, crop=False, pad=0.03):
@@ -204,6 +201,77 @@ class OffscreenCapture:
             if (w, h) != old:
                 self.resize(*old)
         return os.path.abspath(path), os.path.abspath(poster_path)
+
+
+class _ScaleFile(dict):
+    """The scale table of a document (view_scale.json), held by one figure
+    script at a time: ``with _ScaleFile(path) as table: ...; table.save()``.
+
+    The figure scripts of a document often run in parallel, and each one reads
+    and changes this file. Without the lock, one script reads the file while
+    another is half way through writing it, takes it for empty, and the shared
+    scale of its group starts again from nothing: the same tool then has two
+    sizes in two figures."""
+
+    def __init__(self, path):
+        super().__init__()
+        self.path, self.lock, self.locked = path, path + ".lock", False
+
+    def __enter__(self):
+        import json
+        import time
+        for _ in range(2000):                                 # up to 10 s
+            try:
+                os.close(os.open(self.lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+                self.locked = True
+                break
+            except (FileExistsError, PermissionError):        # another script holds it
+                try:                                          # ... or was killed holding it
+                    if time.time() - os.path.getmtime(self.lock) > 5:
+                        os.remove(self.lock)
+                except OSError:
+                    pass
+                time.sleep(0.005)
+            except OSError:
+                break                                         # no lock can be made here: go on without
+        for _ in range(40):
+            try:
+                with open(self.path, encoding="utf-8") as f:
+                    self.update(json.load(f))
+                break
+            except FileNotFoundError:
+                break
+            except (OSError, ValueError):                     # half written: read it again
+                time.sleep(0.05)
+        else:
+            print(f"one_capture: WARNING {self.path} cannot be read, so a new scale table is "
+                  f"started. Re-run all figure scripts so that the figures match.")
+        return self
+
+    def save(self):
+        """Write the table in one step, so that no reader sees half a file."""
+        import json
+        import time
+        tmp = f"{self.path}.{os.getpid()}.tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(self, f, indent=2)
+        for _ in range(40):
+            try:
+                os.replace(tmp, self.path)
+                return
+            except OSError:                                   # Windows: open in another program
+                time.sleep(0.05)
+        with open(self.path, "w", encoding="utf-8") as f:
+            json.dump(self, f, indent=2)
+        os.remove(tmp)
+
+    def __exit__(self, *exc):
+        if self.locked:
+            try:
+                os.remove(self.lock)
+            except OSError:
+                pass
+        return False
 
 
 _NAMED_VIEWS = {
