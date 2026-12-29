@@ -100,6 +100,31 @@ If a video cannot reasonably be 720p 16:9 (e.g. a tall robot that would be
 tiny in a wide frame, or the user wants a different size), explain the problem
 and ask the user what they prefer before recording at another `size=`.
 
+### Design standard (nothing may look machine-made)
+
+A reader spots a generated document by its decoration. The usual signs are
+boxes tinted pale blue, peach and mint, rounded corners and translucent dots.
+A new colour for every series, emoji and shadows are further signs. A
+document from the lab looks like an engineer's drawing instead. It is ink on
+white paper with square shapes, and the colours of the logo appear only where
+they mean something. **Read `references/design.md` (next to this SKILL.md)
+before the first figure, diagram, table or slide of a document.** The rows
+below are its short form. They add to the house style above and change none
+of it.
+
+| Rule | Value |
+|---|---|
+| Ink first | Text, axes, outlines and the main data are ink on white. A colour appears only when it carries a meaning that the caption or a label states, and it keeps that meaning in every figure of the document. Colour never decorates and never groups. Stages, rows, columns and boxes are told apart by position, a label or a frame (`figstyle.group`) |
+| House colours | `figstyle.INK`, `GREY`, `RED` and `BLUE` draw text, lines and markers, and data series take them in this order. `YELLOW`, `GREEN` and `LIGHT` are fills. Yellow highlights, green is for what is green in reality, and light grey marks given or inactive parts. Scripts use these names and never write a hex code or a colour of the plotting library. A figure uses ink, grey and at most two colours. Renders, photos, the cover and the logo keep their own colours |
+| One emphasis | At most one thing per figure or slide is emphasised, which is the result or the new step. It is the `RED` curve, the `YELLOW` box (`figstyle.box(..., emphasis=True)`) or the bold value in a table. Everything else stays ink and grey |
+| Flat and solid | No transparency, gradient, shadow, glow or 3D effect. Overlapping points are hollow markers (`figstyle.points(k, open=True)`). A band or a span is a solid `figstyle.tint(color)`. Ordered steps use `figstyle.shades(color, n)`. A light tint has only these two uses and is never the background of a box, row or column |
+| Square shapes on a grid | A box is a white rectangle with a 1.5 pt ink outline and square corners. The boxes of a diagram have one size and sit on a grid with equal gaps (`figstyle.canvas`, `cells`, `box`). Links run horizontally and vertically (`figstyle.link`). No rounded boxes, pills or cards. `figstyle.save()` squares rounded boxes |
+| Never colour alone | Curves in one plot also differ in line style or marker (`**figstyle.series(k)`, `**figstyle.points(k)`), or carry their name next to them, because red, blue and grey print as the same grey. Text needs a contrast of 4.5 against its background, and lines and markers need 3. Red and green are never the only difference between two things |
+| The right form | A trend is a line plot. A comparison of a few conditions is bars from zero. Repeated trials are all points with a line at the median. Two to four numbers go into the text or a table, not into a chart. A physical process is shown with renders or photos, not with boxes of text. No pie with more than five slices, no rainbow colour map, no headline inside a figure |
+| Tables | A table has three horizontal rules and no vertical lines. No cell, row or column is tinted. The value that matters is bold. Numbers are set flush right with the unit in the header. On slides use `figstyle.table(rows, bold=...)`, and in the paper `booktabs` |
+| No pictographs | No emoji, icons, clip art, stars or badges in figures, on slides or in the paper. A picture of a thing is a render or a photo of the real thing with ink labels |
+| Checks | `figstyle.save()` and `deck.save()` print a `WARNING` for each break of these rules, and `check_design.py <doc>` checks the deck and the LaTeX source. Fix every warning. A program cannot judge whether a colour means something, so also look at each picture with the check list at the end of `references/design.md` |
+
 ## 4. Figures and videos
 
 For every picture or video write a script in `<doc>/scripts/` (e.g.
@@ -196,10 +221,51 @@ Do not override the font sizes or line widths. For many subplots use
 (axis label, unit, a few-word legend entry); explanations belong on the slide
 or in the caption, not inside the plot.
 
+Colours and curve styles come from `figstyle` (design standard):
+
+```python
+ax.plot(t, q_des, label="Desired", **figstyle.series(0))        # ink, solid
+ax.plot(t, q, label="Measured", **figstyle.series(1))           # red, dashed
+ax.fill_between(t, lo, hi, color=figstyle.tint(figstyle.RED))   # solid light band, no alpha
+ax.plot(x, y, **figstyle.points(0, open=True))                  # hollow points show overlap
+```
+
 To put labels or arrows on a `one` render, do not draw text with PIL: show the
 render in a figstyle figure (`fig, ax = figstyle.figure("half");
 ax.imshow(img); ax.axis("off"); ax.annotate(...)`) and `figstyle.save()` it,
 so the labels are 16 pt like every other figure.
+
+### Diagrams and tables
+
+Boxes, links and tables are drawn with the `figstyle` helpers, so that they
+come out in the house form (white, square, 1.5 pt ink, one yellow box at
+most). Do not build them from `FancyBboxPatch` or tinted rectangles.
+
+```python
+fig, ax = figstyle.canvas("full")                                        # blank area, in inches
+cell = figstyle.cells("full", ncols=3, nrows=2, gap=0.9)                 # equal boxes that fill the picture
+a = figstyle.box(ax, *cell(0, 0), "Camera image", fill=figstyle.LIGHT)   # given input
+b = figstyle.box(ax, *cell(1, 0), "Object pose")
+c = figstyle.box(ax, *cell(2, 0), "Reachable?", kind="decision")
+d = figstyle.box(ax, *cell(2, 1), "Grasp planning", emphasis=True)       # the one new step
+e = figstyle.box(ax, *cell(1, 1), "Motion planning")
+f = figstyle.box(ax, *cell(0, 1), "Next object", dashed=True)            # optional part
+for start, end in ((a, b), (b, c), (d, e), (e, f)):
+    figstyle.link(ax, start, end)
+figstyle.link(ax, c, d, label="Yes")                                     # side=0 sets a label on the line
+figstyle.link(ax, f, a, dashed=True)                                     # back to the start
+figstyle.save(fig, "../imgs/flow_full.png")
+
+fig, ax = figstyle.table([["", "Baseline", "Ours"],
+                          ["Success rate [%]", "81.0", "94.5"],
+                          ["Time per grasp [s]", "12.4", "9.8"]], layout="half", bold=[2])
+figstyle.save(fig, "../imgs/results_half.png")
+```
+
+`figstyle.group(ax, [b, c], "Perception")` frames boxes that belong together
+(leave room for the frame with `cells(margin=0.3)`).
+`figstyle.link(ax, c, (c.cx, 3.0), (a.cx, 3.0), a)` takes a way given by its
+corner points. `references/design.md` has the full rules.
 
 ## 5. Slides
 
@@ -239,6 +305,12 @@ deck.save("../slides/<name>.pptx")          # prints WARNING lines: fix them all
   16 pt figure text becomes smaller) — re-make it at the right size instead.
 - If you draw shapes / arrows on a slide directly with python-pptx, set
   `shape.line.width = Pt(1.5)` and use the slide text sizes above.
+- Such shapes follow the design standard. They are plain rectangles, lines
+  and ellipses in the house colours (`slides.rgb(figstyle.INK)`), white or
+  without fill, with `shape.shadow.inherit = False`. A shape left as
+  python-pptx makes it is blue with a shadow. `deck.save()` prints a
+  `WARNING` for rounded, tinted, theme-coloured or shadowed shapes, for
+  colours outside the palette and for pictographs in the text. Fix them all.
 - Videos play in the .pptx; in the PDF they appear as their poster still.
 - `pptx_to_pdf.py` uses PowerPoint on Windows and LibreOffice otherwise, both in
   the background (no window). After every change to the deck, re-run
@@ -307,8 +379,17 @@ deck.save("../slides/<name>.pptx")          # prints WARNING lines: fix them all
   "Label: explanation" colon. Rewrite each one as short, simple sentences and
   run it again until it reports none. An item list ("a, b and c") may stay
   when it really reads better.
+- For the design standard, tables use the `booktabs` rules (`\toprule`, `\midrule`,
+  `\bottomrule`) with no vertical lines, no `\hline` and no tinted cells. The
+  text has no coloured words and no boxed or tinted paragraphs. Run
+  `<python> SKILL_SCRIPTS/check_design.py <doc>` and clear its list. It checks
+  the deck in `slides/` in the same run.
 
 ## 7. Finish
+
+Before telling the user, run `<python> SKILL_SCRIPTS/check_design.py <doc>`
+once more, and go through the check list at the end of `references/design.md`
+with every figure open.
 
 Tell the user what was produced (paths of the .pptx / .pdf / main.pdf and the
 scripts), and that any figure can be regenerated by re-running its script in

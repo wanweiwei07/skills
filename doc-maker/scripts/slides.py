@@ -27,6 +27,16 @@ Any text containing ``$...$`` is typeset by LaTeX as a whole line.
 Logo: every slide except the cover carries the lab logo (``assets/logo.png``,
 transparent background) in the top-right corner of the title bar.
 ``Deck(logo="path.png")`` swaps it, ``Deck(logo=None)`` turns it off.
+
+Design standard (references/design.md): shapes drawn by hand on a slide are
+plain rectangles, lines and ellipses in the house colours, without shadow:
+
+    box = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, x, y, w, h)
+    box.fill.solid(); box.fill.fore_color.rgb = rgb(figstyle.WHITE)
+    box.line.color.rgb = rgb(figstyle.INK); box.line.width = Pt(1.5)
+    box.shadow.inherit = False
+
+``deck.save()`` warns about everything else (see design_problems()).
 """
 import math
 import os
@@ -62,6 +72,12 @@ SCENES = ("industry", "garden", "lab", "kitchen")       # Workman figures in ass
 LOGO_H = Inches(1.1)                    # logo height = two lines of 32 pt title
 LOGO_TOP = Inches(0.22)                 # gap above the logo
 LOGO_RIGHT = Inches(0.4)                # gap right of the logo (= title's left inset)
+
+
+def rgb(color):
+    """A house colour of figstyle ("#DC0000") as a python-pptx RGBColor, for
+    shapes drawn by hand: ``shape.line.color.rgb = rgb(figstyle.RED)``."""
+    return RGBColor.from_string(color.lstrip("#").upper())
 
 
 class Deck:
@@ -216,6 +232,7 @@ class Deck:
         if both:
             ln.append(parse_xml(f'<a:headEnd {ns} type="arrow" w="lg" len="lg"/>'))
         ln.append(parse_xml(f'<a:tailEnd {ns} type="arrow" w="lg" len="lg"/>'))
+        c._element.spPr.append(parse_xml(f'<a:effectLst {ns}/>'))   # no shadow from the theme
         if label:
             w = Inches(3)
             self._text(s, label, Inches(x1) - w / 2, Inches(y1) - line_h(SMALL_PT) - Inches(0.05),
@@ -230,7 +247,11 @@ class Deck:
     def save(self, path):
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         self.prs.save(path)
-        for w in self.warnings:
+        try:                            # the design check only advises, it never stops a save
+            design = [f"slide {no}: {msg}" for no, msg in design_problems(self.prs)]
+        except Exception as e:                            # noqa: BLE001
+            design = [f"the design check could not run ({type(e).__name__}: {e})"]
+        for w in self.warnings + design:
             print("WARNING:", w)
         return os.path.abspath(path)
 
@@ -382,6 +403,104 @@ class Deck:
         for r in p.runs:
             r.font.size, r.font.bold, r.font.name = Pt(size), bold, self.font
             r.font.color.rgb = color
+
+
+# shapes that only decorate (names of PowerPoint's preset geometries)
+_ORNAMENTS = ("star", "heart", "cloud", "sun", "moon", "smileyFace", "lightningBolt", "ribbon",
+              "ellipseRibbon", "wave", "doubleWave", "irregularSeal", "horizontalScroll",
+              "verticalScroll", "bevel", "plaque", "foldedCorner")
+
+
+def design_problems(prs):
+    """(slide number, message) for what breaks the design standard
+    (references/design.md) on the slides of a python-pptx Presentation:
+    colours outside the house palette, tinted, gradient or theme-coloured
+    fills, rounded and ornamental shapes, shadows and other effects, text
+    that is too faint, pictographs. Pictures and videos are not looked at,
+    and everything Deck places itself passes. Nothing is changed."""
+    from lxml import etree
+    from pptx.oxml.ns import nsmap, qn
+    ns = nsmap("a", "p")
+    xp = lambda node, path: etree._Element.xpath(node, path, namespaces=ns)
+    theme_ok = {"bg1", "lt1", "tx1", "dk1"}                 # white and black of the theme
+    out = []
+    for no, slide in enumerate(prs.slides, 1):
+        said = set()
+
+        def note(msg):
+            if msg not in said:
+                said.add(msg)
+                out.append((no, msg))
+
+        def colour(val, role):
+            hx = "#" + val.upper()
+            k = fs.kind(hx)
+            if k == "off":
+                note(f"colour {hx} is outside the house palette. Use the figstyle names: "
+                     f"rgb(figstyle.INK), GREY, RED and BLUE, and YELLOW, GREEN and LIGHT "
+                     f"for fills.")
+            elif k == "pale":
+                note(f"pale tinted fill {hx}, the mark of a machine-made slide. Leave the "
+                     f"shape white, or highlight one thing with rgb(figstyle.YELLOW).")
+            elif (role == "text" and fs.luminance(hx) < 0.85
+                  and fs.contrast(hx) < fs.MIN_TEXT_CONTRAST):
+                note(f"text in {hx} is hard to read on white (contrast {fs.contrast(hx):.1f}, "
+                     f"it needs {fs.MIN_TEXT_CONTRAST}). Text is INK, or RED or BLUE for the "
+                     f"one phrase that matters.")
+
+        for el in slide._element.iter(qn("p:sp"), qn("p:cxnSp")):
+            sp = el.find(qn("p:spPr"))
+            if sp is None:
+                continue
+            style = el.find(qn("p:style"))
+            themed = lambda ref: style is not None and bool(xp(style, f"./a:{ref}[@idx!='0']"))
+            geom = (xp(sp, "./a:prstGeom/@prst") or [""])[0]
+            if "round" in geom.lower() or geom in ("flowChartAlternateProcess",
+                                                   "flowChartTerminator"):
+                note("rounded shape. Boxes have square corners (MSO_SHAPE.RECTANGLE).")
+            elif geom.startswith(_ORNAMENTS):
+                note(f"ornamental shape ({geom}). Slides carry no stars, ribbons or badges.")
+            fill = xp(sp, "./a:solidFill|./a:gradFill|./a:pattFill|./a:noFill|./a:blipFill"
+                          "|./a:grpFill")
+            if not fill:
+                if themed("fillRef"):
+                    note("a shape takes its fill from the theme, which is blue. Set it: "
+                         "shape.fill.solid(), then shape.fill.fore_color.rgb = "
+                         "rgb(figstyle.WHITE).")
+            elif fill[0].tag == qn("a:gradFill"):
+                note("gradient fill. Fills are flat.")
+            elif fill[0].tag == qn("a:solidFill"):
+                for val in xp(fill[0], "./a:srgbClr/@val"):
+                    colour(val, "fill")
+                if set(xp(fill[0], "./a:schemeClr/@val")) - theme_ok:
+                    note("a fill uses a colour of the theme. Use a house colour, for example "
+                         "rgb(figstyle.YELLOW).")
+            ln = sp.find(qn("a:ln"))
+            lfill = (xp(ln, "./a:solidFill|./a:gradFill|./a:noFill|./a:pattFill")
+                     if ln is not None else [])
+            if not lfill:
+                if themed("lnRef"):
+                    note("a shape or connector takes its line colour from the theme, which "
+                         "is blue. Set shape.line.color.rgb = rgb(figstyle.INK).")
+            elif lfill[0].tag == qn("a:solidFill"):
+                for val in xp(lfill[0], "./a:srgbClr/@val"):
+                    colour(val, "line")
+                if set(xp(lfill[0], "./a:schemeClr/@val")) - theme_ok:
+                    note("a line uses a colour of the theme. Use a house colour, for example "
+                         "rgb(figstyle.INK).")
+            fancy = xp(sp, "./a:effectLst/*|./a:scene3d|./a:sp3d")
+            if fancy or (not xp(sp, "./a:effectLst") and themed("effectRef")):
+                note("shadow or another effect on a shape. Slides are flat: set "
+                     "shape.shadow.inherit = False.")
+            for val in xp(el, ".//a:rPr/a:solidFill/a:srgbClr/@val"):
+                colour(val, "text")
+            if set(xp(el, ".//a:rPr/a:solidFill/a:schemeClr/@val")) - theme_ok:
+                note("text uses a colour of the theme. Text is INK, or RED or BLUE for the "
+                     "one phrase that matters.")
+            found = fs.pictographs("".join(xp(el, ".//a:t/text()")))
+            if found:
+                note(f"pictograph(s) in the text ({', '.join(found[:4])}). Say it in words.")
+    return out
 
 
 _FONT = None
