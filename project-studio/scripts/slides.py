@@ -5,7 +5,7 @@ the text around them (never PowerPoint's equation editor); pictures sized for a
 HALF or FULL slide and placed as large as possible. (16 pt is only for text
 *inside* figures.)
 
-    import sys; sys.path.insert(0, r"<path to doc-maker>/scripts")
+    import sys; sys.path.insert(0, r"<path to project-studio>/scripts")
     from slides import Deck
     deck = Deck(math_dir="../imgs/math")
     deck.title("Grasp Planning with one", "Lab meeting · 2026-11-22",

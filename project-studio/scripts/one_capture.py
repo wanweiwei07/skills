@@ -5,7 +5,7 @@ FULL 16:9 slide area; videos default to 1280x720 (720p, 16:9).
 
 Usage from a figure script inside <doc>/scripts/:
 
-    import sys; sys.path.insert(0, r"<path to doc-maker>/scripts")
+    import sys; sys.path.insert(0, r"<path to project-studio>/scripts")
     from one import ovw, ossop
     from one_capture import OffscreenCapture
 

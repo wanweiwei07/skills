@@ -1,4 +1,4 @@
-"""Check everything doc-maker needs and print an install hint for each gap.
+"""Check everything project-studio needs and print an install hint for each gap.
 
 Run with the Python interpreter that should have `one` installed:
     python check_env.py            # all checks

@@ -12,7 +12,7 @@ Claude 就会自动使用。
 
 | Skill | 功能 |
 |---|---|
-| [doc-maker](doc-maker/) | 制作幻灯片（PowerPoint + PDF）和论文（LaTeX）。图片和视频用机器人库 [one](https://github.com/wanweiwei07/one) 渲染，所有东西放进一个带日期的文件夹，在 VS Code 里随时查看结果。 |
+| [project-studio](project-studio/)（项目工作室） | 制作幻灯片（PowerPoint + PDF）和论文（LaTeX）。图片和视频用机器人库 [one](https://github.com/wanweiwei07/one) 渲染，所有东西放进一个带日期的文件夹，在 VS Code 里随时查看结果。 |
 
 ## 1. 安装
 
@@ -38,7 +38,7 @@ Claude Code 会从你的 **用户主文件夹**（属于你这个用户账号的
 
    `$env:USERPROFILE` 是 Windows 自带的变量，每台电脑都有，永远指向你的用户主文件夹，
    例如 `C:\Users\taro`。运行 `echo $env:USERPROFILE` 可以看到你自己的。
-3. 检查：运行 `dir "$env:USERPROFILE\.claude\skills\doc-maker"`，能看到 `SKILL.md` 就装好了。
+3. 检查：运行 `dir "$env:USERPROFILE\.claude\skills\project-studio"`，能看到 `SKILL.md` 就装好了。
    （也可以在资源管理器的地址栏输入 `%USERPROFILE%\.claude\skills` 打开。）
 
 ### Linux（Ubuntu）/ macOS
@@ -51,16 +51,16 @@ Claude Code 会从你的 **用户主文件夹**（属于你这个用户账号的
    ```
 
    `~` 就是你的用户主文件夹，例如 `/home/taro`。运行 `echo ~` 可以看到你自己的。
-3. 检查：运行 `ls ~/.claude/skills/doc-maker`，能看到 `SKILL.md` 就装好了。
+3. 检查：运行 `ls ~/.claude/skills/project-studio`，能看到 `SKILL.md` 就装好了。
    `.claude` 以点开头，是 **隐藏文件夹**：用 `ls -a ~` 查看，或在 Ubuntu 文件管理器里按
    `Ctrl+H` 显示。
 
 如果没有 `git`，Windows 上用 `winget install Git.Git` 安装，Ubuntu 上用 `sudo apt install git` 安装。
-也可以在 GitHub 页面点 **Code → Download ZIP**，解压后把 `doc-maker` 文件夹复制到上表的
+也可以在 GitHub 页面点 **Code → Download ZIP**，解压后把 `project-studio` 文件夹复制到上表的
 skills 文件夹里（文件夹不存在就自己建）。
 
 **已经有 `skills` 文件夹**、里面有你自己的 skill？那 `git clone` 会失败。请 clone 到别处，
-再只把 `doc-maker` 文件夹复制进你的 skills 文件夹。
+再只把 `project-studio` 文件夹复制进你的 skills 文件夹。
 
 **更新**：
 
@@ -73,6 +73,9 @@ git -C ~/.claude/skills pull                       # Linux / macOS
 ```
 
 安装或更新后请重启 Claude Code。
+
+`project-studio`（项目工作室）在 2026 年 12 月之前叫 `doc-maker`。在那之前做的文档，脚本里还指向旧文件夹。
+把这些文档 `scripts/*.py` 里 `sys.path` 那一行的 `doc-maker` 改成 `project-studio`，或者让 Claude 来改。
 
 ## 2. 使用
 
@@ -117,17 +120,17 @@ PDF 可以一直在 VS Code 里开着：幻灯片每次修改后会重新导出�
 - 图里不留大片空白。内容尽量铺满画面，并占满它在幻灯片上的位置，这一点也会自动检查。
 - 不能有“机器生成”的样子。图、表和幻灯片都是白底墨色，形状是直角矩形。logo 的颜色（红、黄、绿，再加一种蓝）只用在有含义的地方。不使用浅色底的框、圆角、半透明的点、阴影、渐变和表情符号。
 - 每张图最多强调一处。曲线除了颜色还用线型或标记区分，所以灰度打印也能看清。表格只有三条横线，单元格不加底色，重要的数值用粗体。
-- 保存图片和幻灯片时会自动检查这套设计标准，`check_design.py` 检查做好的幻灯片和 LaTeX 源文件。完整的标准在 [`doc-maker/references/design.md`](doc-maker/references/design.md)。
+- 保存图片和幻灯片时会自动检查这套设计标准，`check_design.py` 检查做好的幻灯片和 LaTeX 源文件。完整的标准在 [`project-studio/references/design.md`](project-studio/references/design.md)。
 - 每篇引用的论文都把 PDF 存进 `citations/` 文件夹，文件名是 `<bibkey>.pdf`。Claude 会先征求你的同意，再下载开放获取的版本（arXiv 等合法来源）。需要付费的论文，Claude 会给出 DOI 链接，请你用学校的权限下载后放进这个文件夹。
 - 报告属于四个领域之一时，封面右边会放正在干活的 Workman 小人。工业是打螺钉，农业是修剪枝叶，生物和化学是移液，做饭和家务是切菜。Claude 会根据报告内容自动选择。纯理论或其他主题的报告用同样的封面，但不放小人。
-- 除封面外，每页右上角放实验室 logo。想换成自己的，就把 `doc-maker/assets/logo.png` 换成透明背景的 PNG。
+- 除封面外，每页右上角放实验室 logo。想换成自己的，就把 `project-studio/assets/logo.png` 换成透明背景的 PNG。
 - 公式一律用 **LaTeX** 排版，幻灯片里也一样。不用 PowerPoint 自带的公式编辑器。
 - 图按 16:9 幻灯片的 **半页** 尺寸做，半页放不下就按 **整页** 尺寸做。
 - 视频默认 **1280×720（720p，16:9）**。不合适时 Claude 会先问你。
 
 ## 3. 环境要求
 
-开始时 Claude 会先运行检查脚本（`doc-maker/scripts/check_env.py`）。缺什么它会给出安装命令，
+开始时 Claude 会先运行检查脚本（`project-studio/scripts/check_env.py`）。缺什么它会给出安装命令，
 并且 **安装前一定先征求你的同意**。你也可以自己装：
 
 | 用途 | Windows | Linux（Ubuntu） | macOS |
@@ -165,12 +168,12 @@ pip install -e .
 
 | 问题 | 解决办法 |
 |---|---|
-| Claude 没有用这个 skill | 确认 `SKILL.md` 在 `<skills 文件夹>/doc-maker/SKILL.md`（没有多套一层文件夹），然后重启 Claude Code。也可以直接说“用 doc-maker skill”。 |
+| Claude 没有用这个 skill | 确认 `SKILL.md` 在 `<skills 文件夹>/project-studio/SKILL.md`（没有多套一层文件夹），然后重启 Claude Code。也可以直接说“用 project-studio skill”。 |
 | `import one` 失败 | 激活装了 one 的 venv，或告诉 Claude 该用哪个 Python。 |
 | 导出 PDF 失败 | 先关掉在 PowerPoint / LibreOffice 里打开的这份幻灯片，再让 Claude 重试。 |
 | Linux 上图片是黑的或空白 | 更新显卡驱动，或用 `xvfb-run` 运行。 |
 
 ## 添加新的 skill（维护者）
 
-在 `doc-maker/` 旁边新建一个文件夹并放入 `SKILL.md`，在三份 README 开头的表格里加上它，
+在 `project-studio/` 旁边新建一个文件夹并放入 `SKILL.md`，在三份 README 开头的表格里加上它，
 然后 commit、push。学生 `git pull` 就能拿到。

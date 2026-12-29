@@ -1,9 +1,9 @@
 ---
-name: doc-maker
-description: Make documents (slides / PowerPoint decks, papers, reports) whose figures and videos are rendered with the `one` robotics library, inside a dated project folder viewed in VS Code. Use when the user asks to make, write or prepare slides, a presentation, a PPT, a paper, a report or a document, especially about robots, grasping, motion planning or anything shown with `one`. Also use when they ask for a figure, screenshot, animation or video of a `one` scene for a document.
+name: project-studio
+description: Make documents (slides / PowerPoint decks, papers, reports) whose figures and videos are rendered with the `one` robotics library, inside a dated project folder viewed in VS Code. Use when the user asks to make, write or prepare slides, a presentation, a PPT, a paper, a report or a document, especially about robots, grasping, motion planning or anything shown with `one`. Also use when they ask for a figure, screenshot, animation or video of a `one` scene for a document. The skill is also called 项目工作室 (project studio), and it was named doc-maker before.
 ---
 
-# doc-maker
+# project-studio
 
 Produces a document folder in the user's **current working directory**:
 
@@ -20,8 +20,12 @@ YYYYMMDD_<name>/          e.g. 20261122_grasp_planning   (no name given → YYYY
 
 Everything for one document lives in this one folder. Helper scripts are in the
 `scripts/` folder **next to this SKILL.md** (call it `SKILL_SCRIPTS` below;
-usually `%USERPROFILE%\.claude\skills\doc-maker\scripts`). Resolve it to an
+usually `%USERPROFILE%\.claude\skills\project-studio\scripts`). Resolve it to an
 absolute path once and reuse it.
+
+The skill was named doc-maker until December 2026. The scripts of a document
+made before that point to a `...\skills\doc-maker\scripts` folder. When you
+work on such a document, change that path to `SKILL_SCRIPTS`.
 
 Talk to the user in the language they use.
 

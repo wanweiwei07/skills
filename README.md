@@ -12,7 +12,7 @@ it is installed, Claude uses it automatically when your request matches.
 
 | Skill | What it does |
 |---|---|
-| [doc-maker](doc-maker/) | Makes slides (PowerPoint + PDF) and papers (LaTeX). Figures and videos are rendered with the [one](https://github.com/wanweiwei07/one) robotics library, everything goes into one dated folder, and you watch the results update in VS Code. |
+| [project-studio](project-studio/) | Makes slides (PowerPoint + PDF) and papers (LaTeX). Figures and videos are rendered with the [one](https://github.com/wanweiwei07/one) robotics library, everything goes into one dated folder, and you watch the results update in VS Code. |
 
 ## 1. Install
 
@@ -40,7 +40,7 @@ command below creates them.
    `$env:USERPROFILE` is a built-in Windows variable that always points to
    your home folder, e.g. `C:\Users\taro`. Run `echo $env:USERPROFILE` to see
    yours.
-3. Check: `dir "$env:USERPROFILE\.claude\skills\doc-maker"` should list `SKILL.md`.
+3. Check: `dir "$env:USERPROFILE\.claude\skills\project-studio"` should list `SKILL.md`.
    (In Explorer, type `%USERPROFILE%\.claude\skills` in the address bar.)
 
 ### Linux (Ubuntu) / macOS
@@ -53,16 +53,16 @@ command below creates them.
    ```
 
    `~` means your home folder, e.g. `/home/taro`. Run `echo ~` to see yours.
-3. Check: `ls ~/.claude/skills/doc-maker` should list `SKILL.md`.
+3. Check: `ls ~/.claude/skills/project-studio` should list `SKILL.md`.
    `.claude` starts with a dot, so it is **hidden**: use `ls -a ~`, or press
    `Ctrl+H` in the Ubuntu file manager to see it.
 
 If you have no `git`, install it with `winget install Git.Git` on Windows or `sudo apt install git` on Ubuntu.
-Or click **Code → Download ZIP** on GitHub, unzip, and copy the `doc-maker`
+Or click **Code → Download ZIP** on GitHub, unzip, and copy the `project-studio`
 folder into the skills folder from the table above (create the folders if needed).
 
 **Already have a `skills` folder** with your own skills? Then `git clone` will
-refuse. Clone somewhere else and copy the `doc-maker` folder into your skills folder.
+refuse. Clone somewhere else and copy the `project-studio` folder into your skills folder.
 
 **Update** later:
 
@@ -75,6 +75,11 @@ git -C ~/.claude/skills pull                       # Linux / macOS
 ```
 
 Restart Claude Code after installing or updating.
+
+The skill `project-studio` was named `doc-maker` until December 2026. A
+document made before that has scripts that still point to the old folder. In
+the `sys.path` line of its `scripts/*.py`, replace `doc-maker` by
+`project-studio`, or ask Claude to do it.
 
 ## 2. Use
 
@@ -120,17 +125,17 @@ Every document follows the same rules, so all slides from the lab look alike.
 - Figures have no large empty space. The content reaches close to the edges and fills its place on the slide, and this is checked automatically.
 - Nothing may look machine-made. Figures, tables and slides are ink on white with square shapes. The colours of the logo (red, yellow and green, plus one blue) appear only where they mean something. There are no pastel boxes, rounded corners, translucent dots, shadows, gradients or emoji.
 - At most one thing per figure is emphasised. Curves also differ in line style or marker, so a figure still reads when it is printed in grey. Tables have three rules and no tinted cells, and bold marks the value that matters.
-- This design standard is checked when a figure or a deck is saved, and `check_design.py` checks the finished deck and the LaTeX source. The full standard is in [`doc-maker/references/design.md`](doc-maker/references/design.md).
+- This design standard is checked when a figure or a deck is saved, and `check_design.py` checks the finished deck and the LaTeX source. The full standard is in [`project-studio/references/design.md`](project-studio/references/design.md).
 - The PDF of every cited paper is saved in `citations/` as `<bibkey>.pdf`. Claude downloads the open-access copies (arXiv and other legal open-access sources) after asking you. For a paywalled paper it gives you the DOI link, and you save the PDF there yourself with your library access.
 - The cover shows the lab's Workman at work when the talk fits one of four fields. He drills for industry, prunes a plant for agriculture, pipettes for biology and chemistry, and cuts food for cooking and housework. Claude chooses the figure from the content of the talk. Theory talks and other subjects get the same cover without a figure.
-- The lab logo sits in the top-right corner of every slide except the cover. To use your own, replace `doc-maker/assets/logo.png` with a transparent PNG.
+- The lab logo sits in the top-right corner of every slide except the cover. To use your own, replace `project-studio/assets/logo.png` with a transparent PNG.
 - Formulas are typeset by **LaTeX**, also on slides. PowerPoint's equation editor is never used.
 - Figures are made at the size of **half** a 16:9 slide, or of a **full** slide when half is too small.
 - Videos are **1280×720 (720p, 16:9)** by default. Claude asks you if that does not fit.
 
 ## 3. Requirements
 
-At the start Claude runs a check (`doc-maker/scripts/check_env.py`). For anything
+At the start Claude runs a check (`project-studio/scripts/check_env.py`). For anything
 missing it shows the install command and **asks you before installing**. You
 can also install things yourself:
 
@@ -170,13 +175,13 @@ works. Check with `python -c "import one; print(one.__file__)"`.
 
 | Problem | Fix |
 |---|---|
-| Claude does not use the skill | Check that `SKILL.md` is at `<skills folder>/doc-maker/SKILL.md` (not nested one level deeper), then restart Claude Code. You can also say "use the doc-maker skill". |
+| Claude does not use the skill | Check that `SKILL.md` is at `<skills folder>/project-studio/SKILL.md` (not nested one level deeper), then restart Claude Code. You can also say "use the project-studio skill". |
 | `import one` fails | Activate the venv where one is installed, or tell Claude which Python to use. |
 | PDF export fails | Close the deck if it is open in PowerPoint / LibreOffice and ask again. |
 | Black or empty images on Linux | Update the GPU driver, or run under `xvfb-run`. |
 
 ## Adding a new skill (maintainers)
 
-Create a new folder next to `doc-maker/` with its own `SKILL.md`, add it to the
+Create a new folder next to `project-studio/` with its own `SKILL.md`, add it to the
 table at the top of all three READMEs, commit and push. Students get it with
 `git pull`.

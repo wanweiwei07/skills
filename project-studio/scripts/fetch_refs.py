@@ -32,7 +32,7 @@ import time
 import urllib.parse
 import urllib.request
 
-UA = "doc-maker-fetch-refs/1.0"       # generic client name, no personal data
+UA = "project-studio-fetch-refs/1.0"     # generic client name, no personal data
 TIMEOUT = 30
 
 

@@ -13,7 +13,7 @@
 
 Matplotlib plots:
 
-    import sys; sys.path.insert(0, r"<path to doc-maker>/scripts")
+    import sys; sys.path.insert(0, r"<path to project-studio>/scripts")
     import figstyle
     fig, ax = figstyle.figure("half")          # or "full"
     ax.plot(t, q, label=r"$q_1(t)$")
