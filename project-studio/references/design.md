@@ -26,6 +26,7 @@ same job.
 | A tinted column for the proposed method, zebra rows | Three rules. Bold for the value that matters |
 | Emoji, check-mark emoji, icons, stars, badges | Words. A render or a photo when a picture is needed |
 | Shadows, gradients, glow, 3D bars | Flat fills |
+| A label on a white patch over a photo or a render | Ink letters with a white glow (`figstyle.label`) |
 | A headline or a takeaway banner inside the figure | The caption or the slide title |
 | A legend in a rounded box | Names next to the curves, or a legend without a frame |
 | Rainbow colour map | One ramp from light to dark |
@@ -59,7 +60,8 @@ When two rules pull in different directions, the earlier one wins.
    (section 9). A render or photo of the real thing is better than boxes that
    repeat the text.
 7. **Flat.** There is no transparency, gradient, shadow, glow or 3D effect,
-   and there are no pictographs.
+   and there are no pictographs. The one glow is the white glow of a label
+   over a picture (section 7).
 
 ## 3. Colours
 
@@ -199,15 +201,32 @@ figstyle.save(fig, "../imgs/results_half.png")
 
 ## 7. Labels on renders and photos
 
+```python
+ax.imshow(img); ax.axis("off")
+figstyle.label(ax, "Gripper", xy=(820, 410), xytext=(1100, 200))   # the name, with a leader arrow to the part
+figstyle.label(ax, "Before", (60, 50))                             # the words alone
+```
+
 - Labels stand in the white margin where there is one, and a leader arrow
   (`figstyle.ARROW`) points at the part.
+- Text over a picture is ink with a white glow. `figstyle.label()` writes it
+  and draws the leader arrow. Other text over a picture gets the glow with
+  `path_effects=figstyle.glow()`.
+- The glow is solid white for 2 pt around the letters and fades out at 6 pt.
+  The words read on a dark and on a light picture, and they hide almost
+  nothing of it.
+- Text over a picture never sits on a white or tinted box. A box hides the
+  picture and looks like a patch stuck on it. `figstyle.save()` warns when it
+  finds one.
+- The glow belongs to text over a picture. Lines, shapes and text on white
+  have none.
 - On a dark photo the arrows and outlines are yellow or white. On a light one
   they are ink or red. One picture uses one of these colours.
+  `figstyle.label()` chooses yellow or red from the picture, and `color=`
+  sets another one.
 - A region is marked with an outline of 1.5 pt, not with a translucent
   overlay. A mask over a photo, such as a segmentation result, is the one
   place where transparency is right.
-- Text over a picture sits on a plain white rectangle with square corners,
-  `bbox=dict(boxstyle="square,pad=0.2", facecolor="white", edgecolor="none")`.
 
 ## 8. Slides and paper
 
@@ -253,9 +272,10 @@ at every picture once more with this list.
 6. Each figure still reads in grey. Look at `Image.open(path).convert("L")`
    when in doubt.
 7. There are no pictographs, shadows, gradients or headlines inside figures.
-8. Tables have three rules, and bold marks the value that matters.
-9. The three checks print no warning.
-10. The renders and photos are the most colourful things in the document.
+8. Text over a picture is ink with a white glow, and no label sits on a box.
+9. Tables have three rules, and bold marks the value that matters.
+10. The three checks print no warning.
+11. The renders and photos are the most colourful things in the document.
 
 ## 11. Where the rules come from
 

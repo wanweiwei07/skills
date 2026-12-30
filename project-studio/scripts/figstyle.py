@@ -29,6 +29,11 @@ Diagrams and tables:
     figstyle.link(ax, a, b)
     figstyle.save(fig, "../imgs/flow_full.png")
     fig, ax = figstyle.table([["", "Baseline", "Ours"], ["Success [%]", "81", "94"]], bold=[2])
+
+Names of parts on a render or a photo (ink letters with a white glow, no box):
+
+    ax.imshow(img); ax.axis("off")
+    figstyle.label(ax, "Gripper", xy=(820, 410), xytext=(1100, 200))
 """
 import re
 import shutil
@@ -608,6 +613,103 @@ def table(rows, layout="full", widths=None, bold=(), lines=True):
     return fig, ax
 
 
+# ---- design standard: labels on renders and photos --------------------------
+GLOW_PT = 6.0          # the white glow of a label ends this far from the letters
+GLOW_CORE_PT = 2.0     # and is solid white up to here
+
+
+def glow(radius=GLOW_PT, core=GLOW_CORE_PT):
+    """Path effects that give ink text a white glow, for text over a photo or
+    a render:
+
+        ax.text(x, y, "Before", path_effects=figstyle.glow())
+
+    The glow is solid white up to ``core`` pt from the letters and fades out
+    at ``radius`` pt. The words read on a dark and on a light picture, and
+    they hide almost nothing of it. The glow takes the place of a white box
+    under the text, which looks like a patch stuck on the picture. It is the
+    one glow of the design standard."""
+    import math
+    from matplotlib import patheffects
+    n = 12                                      # rings of equal width from the letters outwards
+    want = []                                   # how opaque the white is in each ring
+    for i in range(n):
+        d = radius * (i + 0.5) / n
+        want.append(1.0 if d <= core else
+                    0.5 * (1 + math.cos(math.pi * (d - core) / (radius - core))))
+    strokes = []                                # wide and faint strokes come first
+    for i in reversed(range(n)):                # a stroke covers its ring and all rings inside it
+        outside = want[i + 1] if i + 1 < n else 0.0
+        alpha = 1.0 if want[i] >= 1 else (want[i] - outside) / (1 - outside)
+        strokes.append(patheffects.Stroke(linewidth=2 * radius * (i + 1) / n, foreground=WHITE,
+                                          alpha=alpha, joinstyle="round"))
+        if alpha >= 1:
+            break                               # nothing shows under the solid part
+    return strokes + [patheffects.Normal()]
+
+
+def _dark_picture(ax):
+    """True when the picture shown in ``ax`` is dark, False when it is light,
+    None when ``ax`` shows no picture. A picture is dark when the median of
+    its grey values lies below 0.45."""
+    import numpy as np
+    for im in ax.images:
+        a = np.asarray(im.get_array())
+        if a.ndim < 2 or a.size == 0:
+            continue
+        step = max(1, max(a.shape[:2]) // 400)
+        rgb = np.asarray(im.to_rgba(a[::step, ::step]))[..., :3]
+        return bool(np.median(rgb @ np.array([0.299, 0.587, 0.114])) < 0.45)
+    return None
+
+
+def label(ax, text, xy, xytext=None, color=None, **kw):
+    """Write the name of a part on a photo or a render. The letters are ink
+    with a white glow (see glow()), and no box lies under them.
+
+        ax.imshow(img); ax.axis("off")
+        figstyle.label(ax, "Gripper", xy=(820, 410), xytext=(1100, 200))   # with a leader arrow
+        figstyle.label(ax, "Before", (60, 50))                             # the words alone
+
+    ``xy`` is the point that the label names, in the coordinates of ``ax``.
+    With ``xytext`` the words stand there, and a leader arrow (ARROW) runs
+    from them to ``xy``. All arrows of one picture have one colour. It is
+    yellow on a dark picture, red on a light one and ink where there is no
+    picture, and ``color`` sets another one. Further keywords go to
+    ax.annotate(). Returns the annotation."""
+    kw = {"ha": "center", "va": "center", "color": INK, "path_effects": glow(), **kw}
+    if xytext is None:
+        return ax.annotate(_label(text), xy=xy, **kw)
+    if color is None:
+        dark = _dark_picture(ax)
+        color = INK if dark is None else (YELLOW if dark else RED)
+    return ax.annotate(_label(text), xy=xy, xytext=xytext,
+                       arrowprops=dict(ARROW, color=color), **kw)
+
+
+def _patched(fig):
+    """Texts of ``fig`` that sit on a filled box over a picture."""
+    from matplotlib.colors import to_rgba
+    from matplotlib.text import Text
+    from matplotlib.transforms import Bbox
+    found = [t for t in fig.findobj(Text)
+             if t.get_visible() and t.get_text().strip() and t.get_bbox_patch() is not None
+             and t.get_bbox_patch().get_visible() and to_rgba(t.get_bbox_patch().get_facecolor())[3] > 0
+             and t.axes is not None and t.axes.images]
+    if not found:
+        return []
+    fig.draw_without_rendering()                    # the boxes get their place when drawn
+    renderer = fig.canvas.get_renderer()
+    out = []
+    for t in found:
+        box = t.get_bbox_patch().get_window_extent(renderer)
+        frame = t.axes.get_window_extent(renderer)
+        shown = [Bbox.intersection(im.get_window_extent(renderer), frame) for im in t.axes.images]
+        if any(s is not None and box.overlaps(s) for s in shown):
+            out.append(t)
+    return out
+
+
 # ---- design standard: what save() fixes and what it warns about ---------------
 def unify_shapes(fig):
     """Rounded boxes become square: text boxes of labels, legend frames and
@@ -631,8 +733,9 @@ def design_problems(fig):
     as a list of sentences. It finds colours outside the house palette, pale
     tints, transparency, text and lines too faint to read, all four colours
     in one figure, rainbow colour maps, shadows, pie charts with many slices,
-    a background that is not white, pictographs, and text that overflows its
-    box. Marks drawn over a photo or a render may be translucent and bright."""
+    a background that is not white, pictographs, text that overflows its box,
+    and text on a filled box over a picture. Marks drawn over a photo or a
+    render may be translucent and bright."""
     import numpy as np
     from matplotlib.collections import PathCollection
     from matplotlib.colors import to_rgba, to_rgba_array
@@ -796,6 +899,12 @@ def design_problems(fig):
         out.append("the background is not white. Plots and diagrams are drawn on white.")
     if picto:
         out.append(f"pictograph(s) in the text ({', '.join(picto[:4])}). Say it in words.")
+    patched = [repr(t.get_text()[:25]) for t in _patched(fig)]
+    if patched:
+        out.append(f"{len(patched)} text(s) on a filled box over a picture ({some(patched)}). "
+                   f"The box looks like a patch stuck on the picture. Write the text with "
+                   f"figstyle.label(), or pass path_effects=figstyle.glow() and no bbox, which "
+                   f"gives ink letters a white glow.")
     for text in cut:
         out.append(f"the text {text!r} holds a bare % sign, and LaTeX drops the rest of "
                    f"that line. Write \\%.")

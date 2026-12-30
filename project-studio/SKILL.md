@@ -121,12 +121,13 @@ of it.
 | Ink first | Text, axes, outlines and the main data are ink on white. A colour appears only when it carries a meaning that the caption or a label states, and it keeps that meaning in every figure of the document. Colour never decorates and never groups. Stages, rows, columns and boxes are told apart by position, a label or a frame (`figstyle.group`) |
 | House colours | `figstyle.INK`, `GREY`, `RED` and `BLUE` draw text, lines and markers, and data series take them in this order. `YELLOW`, `GREEN` and `LIGHT` are fills. Yellow highlights, green is for what is green in reality, and light grey marks given or inactive parts. Scripts use these names and never write a hex code or a colour of the plotting library. A figure uses ink, grey and at most two colours. Renders, photos, the cover and the logo keep their own colours |
 | One emphasis | At most one thing per figure or slide is emphasised, which is the result or the new step. It is the `RED` curve, the `YELLOW` box (`figstyle.box(..., emphasis=True)`) or the bold value in a table. Everything else stays ink and grey |
-| Flat and solid | No transparency, gradient, shadow, glow or 3D effect. Overlapping points are hollow markers (`figstyle.points(k, open=True)`). A band or a span is a solid `figstyle.tint(color)`. Ordered steps use `figstyle.shades(color, n)`. A light tint has only these two uses and is never the background of a box, row or column |
+| Flat and solid | No transparency, gradient, shadow, glow or 3D effect. The one glow is the white glow of a label over a picture. Overlapping points are hollow markers (`figstyle.points(k, open=True)`). A band or a span is a solid `figstyle.tint(color)`. Ordered steps use `figstyle.shades(color, n)`. A light tint has only these two uses and is never the background of a box, row or column |
 | Square shapes on a grid | A box is a white rectangle with a 1.5 pt ink outline and square corners. The boxes of a diagram have one size and sit on a grid with equal gaps (`figstyle.canvas`, `cells`, `box`). Links run horizontally and vertically (`figstyle.link`). No rounded boxes, pills or cards. `figstyle.save()` squares rounded boxes |
 | Never colour alone | Curves in one plot also differ in line style or marker (`**figstyle.series(k)`, `**figstyle.points(k)`), or carry their name next to them, because red, blue and grey print as the same grey. Text needs a contrast of 4.5 against its background, and lines and markers need 3. Red and green are never the only difference between two things |
 | The right form | A trend is a line plot. A comparison of a few conditions is bars from zero. Repeated trials are all points with a line at the median. Two to four numbers go into the text or a table, not into a chart. A physical process is shown with renders or photos, not with boxes of text. No pie with more than five slices, no rainbow colour map, no headline inside a figure |
 | Tables | A table has three horizontal rules and no vertical lines. No cell, row or column is tinted. The value that matters is bold. Numbers are set flush right with the unit in the header. On slides use `figstyle.table(rows, bold=...)`, and in the paper `booktabs` |
 | No pictographs | No emoji, icons, clip art, stars or badges in figures, on slides or in the paper. A picture of a thing is a render or a photo of the real thing with ink labels |
+| Labels on pictures | The name of a part on a render or a photo is ink text with a white glow and a leader arrow, `figstyle.label(ax, "Gripper", xy, xytext)`. Other text over a picture takes `path_effects=figstyle.glow()`. Text over a picture never sits on a white box, which looks like a patch stuck on the picture. The arrows of one picture have one colour, yellow on a dark picture and red on a light one, and `label()` chooses it |
 | Checks | `figstyle.save()` and `deck.save()` print a `WARNING` for each break of these rules, and `check_design.py <doc>` checks the deck and the LaTeX source. Fix every warning. A program cannot judge whether a colour means something, so also look at each picture with the check list at the end of `references/design.md` |
 
 ## 4. Figures and videos
@@ -234,10 +235,22 @@ ax.fill_between(t, lo, hi, color=figstyle.tint(figstyle.RED))   # solid light ba
 ax.plot(x, y, **figstyle.points(0, open=True))                  # hollow points show overlap
 ```
 
-To put labels or arrows on a `one` render, do not draw text with PIL: show the
-render in a figstyle figure (`fig, ax = figstyle.figure("half");
-ax.imshow(img); ax.axis("off"); ax.annotate(...)`) and `figstyle.save()` it,
-so the labels are 16 pt like every other figure.
+To put labels or arrows on a `one` render or a photo, do not draw text with
+PIL. Show the picture in a figstyle figure, name its parts with
+`figstyle.label()` and `figstyle.save()` it, so the labels are 16 pt like
+every other figure:
+
+```python
+fig, ax = figstyle.figure("half")
+ax.imshow(img); ax.axis("off")
+figstyle.label(ax, "Gripper", xy=(820, 410), xytext=(1100, 200))   # ink letters with a white glow, and a leader arrow
+figstyle.label(ax, "Before", (60, 50))                             # the words alone
+figstyle.save(fig, "../imgs/gripper_parts_half.png")
+```
+
+`xy` and `xytext` are in the pixels of the picture. The label has no box
+under it, because a white box over a picture looks like a patch stuck on it.
+`save()` warns about such a box.
 
 ### Diagrams and tables
 
