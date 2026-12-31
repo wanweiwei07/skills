@@ -114,7 +114,7 @@ Every document follows the same rules, so all slides from the lab look alike.
 - The font is **Arial** on slides and in figures. Text typeset by LaTeX uses Helvetica, which looks the same.
 - Text inside figures is **16 pt**, which prints at about 8.5 pt in the paper. All text in one figure has the same size and typeface, and this is enforced when the figure is saved.
 - Slides are concise. They use keywords and short phrases instead of paragraphs, with one-line bullets, at most 6 bullets and about 40 words per slide. Full sentences go into the speaker notes.
-- Every label, legend entry, annotation, caption and bullet starts with a capital letter.
+- Every label, legend entry, annotation, caption and bullet starts with a capital letter. Words that a program stamped on a saved picture are cut away and written again by the same rule.
 - Arrows use an open head made of two lines, never a filled black triangle.
 - The same object has the same size in every figure of a document. Close-ups use a fixed ×2, ×3 or ×4 zoom, and the caption states it.
 - All lines are **1.5 pt** wide, including plot curves, axes and arrows.

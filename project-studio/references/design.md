@@ -27,6 +27,7 @@ same job.
 | Emoji, check-mark emoji, icons, stars, badges | Words. A render or a photo when a picture is needed |
 | Shadows, gradients, glow, 3D bars | Flat fills |
 | A label on a white patch over a photo or a render | Ink letters with a white glow (`figstyle.label`) |
+| Words that a program stamped on a saved picture, such as a legend in lower-case letters, a status line or a time stamp | Cut the words away and write them again in the figure (section 7) |
 | A headline or a takeaway banner inside the figure | The caption or the slide title |
 | A legend in a rounded box | Names next to the curves, or a legend without a frame |
 | Rainbow colour map | One ramp from light to dark |
@@ -227,6 +228,15 @@ figstyle.label(ax, "Before", (60, 50))                             # the words a
 - A region is marked with an outline of 1.5 pt, not with a translucent
   overlay. A mask over a photo, such as a segmentation result, is the one
   place where transparency is right.
+- A picture that a program saved can carry words of its own, such as a legend
+  in a corner, a status line or a time stamp. These words are pixels, so
+  `figstyle.save()` cannot give them a capital first letter, the house
+  typeface or the glow, and they stay in one language. Cut the part with the
+  words away, or take the picture without them, and write the words again
+  with `figstyle.label()`. A mark that a word explains can be drawn into the
+  picture the way the program draws it. When the program is yours, change it
+  as well, so that the words in its next pictures start with a capital
+  letter. Numbers that mark things in the picture can stay.
 
 ## 8. Slides and paper
 
@@ -272,7 +282,8 @@ at every picture once more with this list.
 6. Each figure still reads in grey. Look at `Image.open(path).convert("L")`
    when in doubt.
 7. There are no pictographs, shadows, gradients or headlines inside figures.
-8. Text over a picture is ink with a white glow, and no label sits on a box.
+8. Text over a picture is ink with a white glow, no label sits on a box, and
+   no words that a program stamped on the picture are left in it.
 9. Tables have three rules, and bold marks the value that matters.
 10. The three checks print no warning.
 11. The renders and photos are the most colourful things in the document.

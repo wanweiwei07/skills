@@ -80,7 +80,7 @@ Use the Python that passed the check for every later step.
 | Font | **Arial** on slides and in figures. Text that LaTeX typesets (figure labels, formulas on slides) uses Helvetica or TeX Gyre Heros, which have the same letter widths and look the same. Formulas keep LaTeX math letters. Do not switch to another font |
 | Text inside figures | **16 pt, one size and one typeface for all text in a figure**: titles, axis labels, ticks, legends, annotations, colorbars, labels drawn into diagrams or renders. No big title over small ticks, no tiny annotations. `figstyle.save()` forces every text item to 16 pt and prints what it changed; never pass `fontsize=` / `labelsize=`. Only formulas use the LaTeX math font |
 | Concise slides | Slides carry **keywords and short phrases, not paragraphs**: each bullet one line (at most two), at most **6** bullet rows and about **40 words** per slide, captions one line. Full sentences, explanations and numbers to say aloud go into speaker notes (`deck.notes(...)`). If there is more to show, split it over two slides or replace the text with a figure. `deck.save()` warns when a slide breaks these limits; fix every warning |
-| Capital first letter | Every label, legend entry, annotation, axis label, caption, bullet and title **starts with a capital letter** ("Joint angle [rad]", not "joint angle [rad]"). `figstyle.save()` and `Deck` fix it automatically; still write it that way. Variables go in math (`$x$`, `$q_1$`) so they are not capitalized; the library name `one` stays lower case |
+| Capital first letter | Every label, legend entry, annotation, axis label, caption, bullet and title **starts with a capital letter** ("Joint angle [rad]", not "joint angle [rad]"). `figstyle.save()` and `Deck` fix it automatically; still write it that way. Variables go in math (`$x$`, `$q_1$`) so they are not capitalized; the library name `one` stays lower case. Words that a program stamped on a saved picture, such as a legend or a status line, are pixels that `save()` cannot change. Cut them away and write them again with `figstyle.label()` |
 | Line width | **1.5 pt** for every line: plot curves, axes, ticks, arrows / connectors drawn on slides |
 | Arrows | **Open arrow head made of two lines** (`->`), never a filled black triangle. In plots: `ax.annotate("Contact", xy=..., xytext=..., arrowprops=figstyle.ARROW)` (`figstyle.save()` converts filled heads; do not use `ax.arrow()`). On slides: `deck.arrow(x1, y1, x2, y2, label=...)` (inches from the top-left corner) |
 | Cover | Drawing-paper background with a hazard stripe, title block on the left, and the lab's Workman figure on the right **only when the talk fits its field**. Decide this yourself from the content of the deck, do not ask: `scene="industry"` for assembly, screwing, drilling, machining, factory or warehouse work; `scene="garden"` for agriculture, plants, pruning, harvesting; `scene="lab"` for liquids, materials, chemistry, biology, medical or laboratory automation; `scene="kitchen"` for cooking, cutting food, housework, home or care robots. For pure theory (kinematics, optimization, learning methods, surveys) or any other subject pass no `scene`, and the cover has no figure. Judge by what the robot does in the talk, not by a single word. When two fields fit, take the one of the main experiment. A render of the user's own robot goes there only on request: `image=` with `OffscreenCapture(base, layout="cover")` and `frame(..., group=None)` |
@@ -251,6 +251,12 @@ figstyle.save(fig, "../imgs/gripper_parts_half.png")
 `xy` and `xytext` are in the pixels of the picture. The label has no box
 under it, because a white box over a picture looks like a patch stuck on it.
 `save()` warns about such a box.
+
+A picture that a program saved may already carry words, for example a legend
+in lower-case letters or a status line. `save()` cannot change them, because
+they are pixels of the picture. Cut that part of the picture away and write
+the words again with `figstyle.label()`, so that they start with a capital
+letter and follow the language of the document.
 
 ### Diagrams and tables
 
